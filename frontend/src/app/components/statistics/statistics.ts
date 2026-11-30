@@ -20,6 +20,7 @@ import {
 import {NgbDropdownItem} from '@ng-bootstrap/ng-bootstrap/dropdown';
 import {rxResource} from '@angular/core/rxjs-interop';
 import {BackendService} from '../../services/backend.service';
+import {KeyValuePipe} from '@angular/common';
 
 interface BarDatum {
   category: string;
@@ -35,7 +36,8 @@ interface BarDatum {
     NgbDropdownButtonItem,
     NgbDropdownMenu,
     NgbDropdownItem,
-    NgbAlert
+    NgbAlert,
+    KeyValuePipe
   ],
   templateUrl: './statistics.html',
   styleUrl: './statistics.css'
@@ -46,6 +48,7 @@ export class Statistics implements AfterViewInit, OnDestroy {
 
   var1: WritableSignal<StatisticVar> = signal('domain');
   var2: WritableSignal<StatisticVar | null> = signal(null);
+  scale: WritableSignal<typeof Statistics.scaleTypes[number]> = signal('scaleLinear');
 
   protected readonly data = rxResource({
     params: () => ({var1: this.var1(), var2: this.var2()}),
@@ -61,7 +64,7 @@ export class Statistics implements AfterViewInit, OnDestroy {
   private initialized = false;
   private x0 = d3.scaleBand<string>();
   private x1 = d3.scaleBand<string>();
-  private y = d3.scaleLinear();
+  private y: ReturnType<typeof Statistics.getScale>  = d3.scaleLinear();
   private color = d3.scaleOrdinal<string, string>(d3.schemeTableau10);
   private currentData?: Statistic;
 
@@ -91,6 +94,12 @@ export class Statistics implements AfterViewInit, OnDestroy {
     right: 20,
     bottom: 65,
     left: 45
+  };
+
+  static readonly scaleTypes = ['scaleLinear', 'scaleSymlog'];
+  readonly scaleTypeOptions: {[t in typeof Statistics.scaleTypes[number]]: string} = {
+    'scaleLinear': 'Linear',
+    'scaleSymlog': 'Logarithmisch'
   };
 
   ngAfterViewInit(): void {
@@ -146,6 +155,15 @@ export class Statistics implements AfterViewInit, OnDestroy {
     this.initialized = true;
   }
 
+  // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
+  private static getScale(type: typeof Statistics.scaleTypes[number]) {
+    switch (type) {
+      case 'scaleSymlog': return d3.scaleSymlog();
+      case 'scaleLinear': return d3.scaleLinear();
+    }
+    throw new Error(`Unsupported scale type: ${type}`);
+  }
+
   private updateChart(data: Statistic): void {
     if (!this.svg || !this.chart) return;
 
@@ -180,6 +198,8 @@ export class Statistics implements AfterViewInit, OnDestroy {
       .domain(subCategories)
       .range([0, this.x0.bandwidth()])
       .padding(0.05);
+
+    this.y = Statistics.getScale(this.scale());
 
     this.y
       .domain([0, maxValue * 1.1 || 1])
@@ -266,16 +286,19 @@ export class Statistics implements AfterViewInit, OnDestroy {
     this.yAxisGroup!
       .call(d3.axisLeft(this.y).ticks(5));
 
-
-
     const legendData = subCategories.length
       ? subCategories.map(value => ({
         label: value,
-        color: this.color(value)
+        color: this.color(value),
+        count: d3.sum(
+          data.values.filter(d => d.value2 === value),
+          d => d.count
+        )
       }))
       : [{
         label: data.var[0],
-        color: '#4e79a7'
+        color: '#4e79a7',
+        count: d3.sum(data.values, d => d.count)
       }];
 
     const legend = this.chart!.select<SVGGElement>('.legend');
@@ -310,8 +333,7 @@ export class Statistics implements AfterViewInit, OnDestroy {
 
     legendItems
       .select('text')
-      .text(d => d.label);
-
+      .text(d => `${d.label} (${d.count})`);
 
     let legendX = 0;
 
@@ -327,9 +349,10 @@ export class Statistics implements AfterViewInit, OnDestroy {
       .attr('transform', `translate(0, ${innerHeight + 35})`);
   }
 
-  select(var1: StatisticVar, var2: StatisticVar | null): void {
+  select(var1: StatisticVar, var2: StatisticVar | null, scale: typeof Statistics.scaleTypes[number]): void {
     this.var1.set(var1);
     this.var2.set(var2);
-    console.log(this.var1(), this.var2());
+    this.scale.set(scale);
+    console.log(this.var1(), this.var2(), this.scale());
   }
 }

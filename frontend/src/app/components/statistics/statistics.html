@@ -5,7 +5,7 @@
   </button>
   <div ngbDropdownMenu>
     @for (opt of statisticOptions; track $index) {
-      <button ngbDropdownItem (click)="select(opt, var2())">{{opt}}</button>
+      <button ngbDropdownItem (click)="select(opt, var2(), scale())">{{opt}}</button>
     }
   </div>
 </div>
@@ -14,9 +14,20 @@
     {{var2() ?? 'Kein'}}
   </button>
   <div ngbDropdownMenu>
-    <button ngbDropdownItem (click)="select(var1(), null)">Kein</button>
+    <button ngbDropdownItem (click)="select(var1(), null, scale())">Kein</button>
     @for (opt of statisticOptions; track $index) {
-      <button ngbDropdownItem (click)="select(var1(), opt)">{{opt}}</button>
+      <button ngbDropdownItem (click)="select(var1(), opt, scale())">{{opt}}</button>
+    }
+  </div>
+</div>
+Skala:
+<div ngbDropdown class="d-inline-block">
+  <button type="button" class="btn btn-sm" id="dropdownBasic1" ngbDropdownToggle>
+    {{scale()}}
+  </button>
+  <div ngbDropdownMenu>
+    @for (st of scaleTypeOptions | keyvalue; track $index) {
+      <button ngbDropdownItem (click)="select(var1(), var2(), st.key)">{{st.value}}</button>
     }
   </div>
 </div>
