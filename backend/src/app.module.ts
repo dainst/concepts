@@ -15,11 +15,12 @@ import {DomainsController} from './controllers/domains/domains.controller';
 import {SyncService} from './services/sync/sync.service';
 import {SettingsService} from './services/settings/settings.service';
 import { StatisticController } from './controllers/statistic/statistic.controller';
+import { UpdateService } from './services/update/update.service';
 
 @Module({
   imports: [],
   controllers: [StatusController, ConceptController, SearchController, HistoryController, UserController, DomainController, DomainsController, StatisticController],
-  providers: [DbService, CacheService, EnvironmentService, AuthService, KeycloakAdminService, SyncService, SettingsService]
+  providers: [DbService, CacheService, EnvironmentService, AuthService, KeycloakAdminService, SyncService, SettingsService, UpdateService]
 })
 export class AppModule {
   configure(consumer: MiddlewareConsumer): void {

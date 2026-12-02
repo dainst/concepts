@@ -8,7 +8,7 @@ describe("conceptItemDiff", () => {
       geographicalExtends: [],
       id: {
         id: "c1",
-        type: "test"
+        type: "geonames"
       },
       labels: [{
         id: 'l1',
@@ -32,7 +32,7 @@ describe("conceptItemDiff", () => {
       geographicalExtends: [],
       id: {
         id: "c1",
-        type: "test"
+        type: "geonames"
       },
       labels: [{
         id: 'l2',

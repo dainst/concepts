@@ -1,0 +1,9 @@
+### Show import dataset
+GET http://localhost:3000/concept/geonames/g001
+
+
+### Get navtive dataset
+GET http://localhost:3000/concept/concepts/c001
+
+
+

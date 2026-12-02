@@ -1,5 +1,5 @@
 import {Concept, Relation} from 'common/interfaces/concept';
-import {unpackRelationSets} from 'common/functions/relation-set';
+import {packRelationSets, unpackRelationSets} from 'common/functions/relation-set';
 
 type ConceptItem = {
   [K in keyof Concept]-?: NonNullable<Concept[K]> extends readonly unknown[] ? K : never
@@ -31,3 +31,17 @@ export const relationsDiff = (c1: Concept, c2: Concept): Relation[] => {
   return itemList1
     .filter(itemInC1 => !itemList2.find(itemInC2 => compareRelations(itemInC1, itemInC2)));
 };
+
+// returns all changes from c1 to c2
+export const conceptDiff = (c1: Concept, c2: Concept): Concept => ({
+  domain: c2.domain,
+  id: {
+    id: c2.id.id,
+    type: c2.id.type
+  },
+  labels: conceptItemDiff('labels', c1, c2),
+  geographicalExtends: conceptItemDiff('geographicalExtends', c1, c2),
+  temporalExtends: conceptItemDiff('temporalExtends', c1, c2),
+  sources: conceptItemDiff('sources', c1, c2),
+  relations: packRelationSets(relationsDiff(c1, c2))
+});

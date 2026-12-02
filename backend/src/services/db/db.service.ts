@@ -5,7 +5,7 @@ import {CacheService} from '../cache/cache.service';
 import {ApiError} from '../../classes/api-error';
 import {ConceptRow} from '../../interfaces/concept-row';
 import {convertConceptRow} from '../../functions/convert-concept-row';
-import {Concept, ConceptId} from 'common/interfaces/concept';
+import {Concept} from 'common/interfaces/concept';
 import {ConceptQueryWithSettings, ConceptSelector, SearchResult} from 'common/interfaces/search';
 import {ConceptHistory} from 'common/interfaces/concept-history';
 import {convertHistoryRow} from '../../functions/convert-history-row';
@@ -15,18 +15,9 @@ import {insertSql} from '../../functions/insert-sql';
 import {SqlCommand} from '../../interfaces/sql';
 import {deleteSql} from '../../functions/delete-sql';
 import {validateConcept} from '../../functions/validate';
-import {
-  conceptItemDiff,
-  getItemId,
-  relationsDiff
-} from '../../functions/concept';
+import {conceptDiff, conceptItemDiff, getItemId, relationsDiff} from '../../functions/concept';
 import {unpackRelationSets} from 'common/functions/relation-set';
-import {isConceptRow} from '../../functions/rows.typeguards';
-import {
-  CachedObjectType,
-  CacheServiceResponse,
-  CacheServiceStoreKey
-} from '../../interfaces/cache';
+import {CachedObjectType, CacheServiceResponse, CacheServiceStoreKey} from '../../interfaces/cache';
 import {HistoryRow} from '../../interfaces/history-row';
 import {getErrorCode, getErrorMessage} from '../../functions/error';
 import {EnvironmentService} from '../environment/environment.service';
@@ -276,10 +267,12 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
     ).rows.map(convertHistoryRow);
   }
 
-  async upcertConcept(concept: Concept, user: User): Promise<ConceptId> {
+  async upcertConcept(concept: Concept, user: User): Promise<Concept> {
     if (!user.groups.includes(concept.domain)) throw new ApiError('no-domain-access-write', [concept.domain]);
 
     const commands: SqlCommand[] = [['set constraints all deferred;']];
+    let currentVersion: Concept | null = null;
+
     if (!concept.id.id) {
       const insertConcept = insertSql.concept(concept);
       concept = {
@@ -295,7 +288,7 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
         insertSql.conceptHistory(concept.id, 'create', user.email)
       );
     } else {
-      const currentVersion = await this.getConcept(
+      currentVersion = await this.getConcept(
         concept.id.type,
         concept.id.id
       );
@@ -317,10 +310,10 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
           ...conceptItemDiff('temporalExtends', currentVersion, concept)
             .map(getItemId)
             .map(deleteSql.temporalExtend),
-          ...relationsDiff(currentVersion, concept).map(deleteSql.relation),
           ...conceptItemDiff('sources', currentVersion, concept)
             .map(getItemId)
-            .map(deleteSql.source)
+            .map(deleteSql.source),
+          ...relationsDiff(currentVersion, concept).map(deleteSql.relation)
         ];
         commands.push(...deleteRemoved);
 
@@ -368,7 +361,7 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
 
     // console.log(results);
 
-    return concept.id;
+    return currentVersion ? conceptDiff(currentVersion, concept) : concept;
   }
 
   async upcertDomain(domain: Domain): Promise<void> {

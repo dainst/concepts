@@ -8,7 +8,8 @@ export const errorResponseTypes = {
   'invalid-data': 422,
   'invalid-user': 403,
   'no-domain-access-write': 403,
-  'rate-limit-exceeded': 429
+  'rate-limit-exceeded': 429,
+  'no-update-path': 409
 } as const;
 
 
