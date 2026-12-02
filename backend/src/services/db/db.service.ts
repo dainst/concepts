@@ -1,5 +1,5 @@
 import {Injectable, OnModuleDestroy, OnModuleInit} from '@nestjs/common';
-import {DatabaseError, Pool, QueryResult, QueryResultRow, types} from 'pg';
+import {DatabaseError, Pool, PoolClient, QueryResult, QueryResultRow, types} from 'pg';
 import {DBStatus} from 'common/interfaces/default';
 import {CacheService} from '../cache/cache.service';
 import {ApiError} from '../../classes/api-error';
@@ -37,6 +37,7 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
     version: null
   };
   private lastRateLimitCall: number = 0;
+  private defaultClient: PoolClient | undefined;
 
   constructor(
     private readonly cs: CacheService,
@@ -58,7 +59,7 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
     };
     try {
       types.setTypeParser(types.builtins.INT8, Number);
-      await this.pool.connect();
+      this.defaultClient = await this.pool.connect();
       console.log('[DB] Connected');
     } catch (err) {
       console.error(`[DB] Failed to connect (attempt ${6 - retries}):`, getErrorMessage(err));
@@ -101,6 +102,7 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
   }
 
   async onModuleDestroy(): Promise<void> {
+    this.defaultClient?.release();
     await this.pool.end();
   }
 
@@ -287,6 +289,7 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
         insertSql.user(user.name, user.email),
         insertSql.conceptHistory(concept.id, 'create', user.email)
       );
+
     } else {
       currentVersion = await this.getConcept(
         concept.id.type,
