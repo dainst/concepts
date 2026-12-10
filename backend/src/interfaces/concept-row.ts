@@ -1,26 +1,26 @@
-import {ConceptType, LabelType} from 'common/interfaces/concept';
+import {IdentityType, Identity, LabelType} from 'common/interfaces/concept';
 
 
 export interface ConceptRow {
   readonly id: string;
-  readonly type: ConceptType;
   readonly domain: string;
   readonly last_event: string;
   readonly last_event_value: string;
   readonly title?: string | null;
   readonly description?: string | null;
   readonly labels?: LabelsAgg[] | null;
-  readonly geographical_extends?: GeographicalExtendsAgg[] | null;
-  readonly temporal_extends?: TemporalExtendsAgg[] | null;
+  readonly geographical_extents?: GeographicalExtentsAgg[] | null;
+  readonly temporal_extents?: TemporalExtentsAgg[] | null;
   readonly relations?: RelationsAgg[] | null;
   readonly sources?: SourceAgg[] | null;
+  readonly identities?: Identity[] | null;
 }
 
 export interface RelationsAgg {
   readonly predicate_id: string;
-  readonly predicate_type: ConceptType;
+  readonly predicate_type: IdentityType;
   readonly object_id: string;
-  readonly object_type: ConceptType;
+  readonly object_type: IdentityType;
 }
 
 export interface LabelsAgg {
@@ -37,7 +37,7 @@ export interface SourceAgg {
   readonly id?: string;
 }
 
-export interface GeographicalExtendsAgg {
+export interface GeographicalExtentsAgg {
   readonly center: string;
   readonly shape: string;
   readonly certainty: string;
@@ -45,7 +45,7 @@ export interface GeographicalExtendsAgg {
   readonly id?: string;
 }
 
-export interface TemporalExtendsAgg {
+export interface TemporalExtentsAgg {
   readonly start_min: number;
   readonly start_max: number;
   readonly start_precision: number | null;

@@ -1,7 +1,5 @@
 import {ConceptId} from '../interfaces/concept';
 
-export const stringifyId = (cid: ConceptId): string => `${cid.type}/${cid.id}`;
-
 export const findConceptIdInString = (input: string): [string | null, string] =>  {
   const value = input.trim();
 

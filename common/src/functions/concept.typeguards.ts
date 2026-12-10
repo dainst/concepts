@@ -1,20 +1,12 @@
 // generated with script/creates-typeguards.ts
 
-import {ConceptId, ConceptAbstract, RelatedConcept, LabelledConcept, GeographicalConcept, TemporalConcept, LastEvent, Concept, RelationSet, RelationSetObject, RelationWithOutSubject, Relation, Source, Label, TemporalBound, TemporalExtend, GeographicalExtend} from '../interfaces/concept';
-import {isConceptType, isPreferredLabels} from './constants.typeguards';
-
-export const isConceptId = (thing: unknown): thing is ConceptId =>
-  (typeof thing === 'object')
-	&& (thing != null)
-	&& ('id' in thing)
-	&& (typeof thing.id === 'string')
-	&& ('type' in thing)
-	&& (isConceptType(thing.type));
+import {ConceptAbstract, RelatedConcept, LabelledConcept, GeographicalConcept, TemporalConcept, LastEvent, Identity, Concept, RelationSet, RelationSetObject, RelationWithOutSubject, Relation, Source, Label, TemporalBound, TemporalExtent, GeographicalExtent} from '../interfaces/concept';
+import {isPreferredLabels} from './constants.typeguards';
 
 export const isConceptAbstract = (thing: unknown): thing is ConceptAbstract =>
   (isPreferredLabels(thing))
 	&& ('id' in thing)
-	&& (isConceptId(thing.id));
+	&& (typeof thing.id === 'string');
 
 export const isRelatedConcept = (thing: unknown): thing is RelatedConcept =>
   (isConceptAbstract(thing))
@@ -30,15 +22,15 @@ export const isLabelledConcept = (thing: unknown): thing is LabelledConcept =>
 
 export const isGeographicalConcept = (thing: unknown): thing is GeographicalConcept =>
   (isConceptAbstract(thing))
-	&& ('geographicalExtends' in thing)
-	&& (Array.isArray(thing.geographicalExtends))
-	&& (thing.geographicalExtends.every(isGeographicalExtend));
+	&& ('geographicalExtents' in thing)
+	&& (Array.isArray(thing.geographicalExtents))
+	&& (thing.geographicalExtents.every(isGeographicalExtent));
 
 export const isTemporalConcept = (thing: unknown): thing is TemporalConcept =>
   (isConceptAbstract(thing))
 	&& ('temporalExtends' in thing)
 	&& (Array.isArray(thing.temporalExtends))
-	&& (thing.temporalExtends.every(isTemporalExtend));
+	&& (thing.temporalExtends.every(isTemporalExtent));
 
 export const isLastEvent = (thing: unknown): thing is LastEvent =>
   (typeof thing === 'object')
@@ -47,12 +39,22 @@ export const isLastEvent = (thing: unknown): thing is LastEvent =>
 	&& ((typeof thing.type === 'string' && ["set-status","create","update","edit","transfer-ownership","change-domain","delete","merge","replace","duplicate"].includes(thing.type)))
 	&& ((!('value' in thing)) || ('value' in thing && typeof thing.value === 'string'));
 
+export const isIdentity = (thing: unknown): thing is Identity =>
+  (typeof thing === 'object')
+	&& (thing != null)
+	&& ('id' in thing)
+	&& (typeof thing.id === 'string')
+	&& ('type' in thing)
+	&& ((typeof thing.type === 'string' && ["concepts","chronOntology","iDai.gazetteer","iDai.thesauri","olo","url","pleiades","geonames","skos","owl","rdfs","language","gnd","arachne"].includes(thing.type)))
+	&& ((!('conceptId' in thing)) || ('conceptId' in thing && typeof thing.conceptId === 'string'));
+
 export const isConcept = (thing: unknown): thing is Concept =>
   (isConceptAbstract(thing))
 	&& ('domain' in thing)
 	&& (typeof thing.domain === 'string')
-	&& ((!('temporalExtends' in thing)) || ('temporalExtends' in thing && Array.isArray(thing.temporalExtends) && thing.temporalExtends.every(isTemporalExtend)))
-	&& ((!('geographicalExtends' in thing)) || ('geographicalExtends' in thing && Array.isArray(thing.geographicalExtends) && thing.geographicalExtends.every(isGeographicalExtend)))
+	&& ((!('identities' in thing)) || ('identities' in thing && Array.isArray(thing.identities) && thing.identities.every(isIdentity)))
+	&& ((!('temporalExtents' in thing)) || ('temporalExtents' in thing && Array.isArray(thing.temporalExtents) && thing.temporalExtents.every(isTemporalExtent)))
+	&& ((!('geographicalExtents' in thing)) || ('geographicalExtents' in thing && Array.isArray(thing.geographicalExtents) && thing.geographicalExtents.every(isGeographicalExtent)))
 	&& ((!('labels' in thing)) || ('labels' in thing && Array.isArray(thing.labels) && thing.labels.every(isLabel)))
 	&& ((!('relations' in thing)) || ('relations' in thing && Array.isArray(thing.relations) && thing.relations.every(isRelationSet)))
 	&& ((!('lastEvent' in thing)) || ('lastEvent' in thing && isLastEvent(thing.lastEvent)))
@@ -62,27 +64,27 @@ export const isRelationSet = (thing: unknown): thing is RelationSet =>
   (typeof thing === 'object')
 	&& (thing != null)
 	&& ('relation' in thing)
-	&& (isConceptId(thing.relation))
+	&& (isIdentity(thing.relation))
 	&& ('objects' in thing)
 	&& (Array.isArray(thing.objects))
 	&& (thing.objects.every(isRelationSetObject));
 
 export const isRelationSetObject = (thing: unknown): thing is RelationSetObject =>
-  (isConceptId(thing))
+  (isIdentity(thing))
 	&& ((!('relationId' in thing)) || ('relationId' in thing && typeof thing.relationId === 'string'));
 
 export const isRelationWithOutSubject = (thing: unknown): thing is RelationWithOutSubject =>
   (typeof thing === 'object')
 	&& (thing != null)
 	&& ('predicate' in thing)
-	&& (isConceptId(thing.predicate))
+	&& (isIdentity(thing.predicate))
 	&& ('object' in thing)
-	&& (isConceptId(thing.object));
+	&& (isIdentity(thing.object));
 
 export const isRelation = (thing: unknown): thing is Relation =>
   (isRelationWithOutSubject(thing))
 	&& ('subject' in thing)
-	&& (isConceptId(thing.subject));
+	&& (isIdentity(thing.subject));
 
 export const isSource = (thing: unknown): thing is Source =>
   (typeof thing === 'object')
@@ -95,7 +97,7 @@ export const isLabel = (thing: unknown): thing is Label =>
   (typeof thing === 'object')
 	&& (thing != null)
 	&& ('type' in thing)
-	&& ((typeof thing.type === 'string' && ["title","description","inverseTitle"].includes(thing.type)))
+	&& ((typeof thing.type === 'string' && ["title","description"].includes(thing.type)))
 	&& ('label' in thing)
 	&& (typeof thing.label === 'string')
 	&& ('language' in thing)
@@ -116,7 +118,7 @@ export const isTemporalBound = (thing: unknown): thing is TemporalBound =>
 	&& ('max' in thing)
 	&& (typeof thing.max === 'number');
 
-export const isTemporalExtend = (thing: unknown): thing is TemporalExtend =>
+export const isTemporalExtent = (thing: unknown): thing is TemporalExtent =>
   (typeof thing === 'object')
 	&& (thing != null)
 	&& ('start' in thing)
@@ -125,7 +127,7 @@ export const isTemporalExtend = (thing: unknown): thing is TemporalExtend =>
 	&& (isTemporalBound(thing.end))
 	&& ((!('id' in thing)) || ('id' in thing && typeof thing.id === 'string'));
 
-export const isGeographicalExtend = (thing: unknown): thing is GeographicalExtend =>
+export const isGeographicalExtent = (thing: unknown): thing is GeographicalExtent =>
   (typeof thing === 'object')
 	&& (thing != null)
 	&& ('center' in thing)

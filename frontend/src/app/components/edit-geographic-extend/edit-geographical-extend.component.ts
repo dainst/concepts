@@ -8,7 +8,7 @@ import {
   ReactiveFormsModule, ValidationErrors,
   Validators
 } from '@angular/forms';
-import {GeographicalExtend} from 'concepts-common/interfaces/concept';
+import {GeographicalExtent} from 'concepts-common/interfaces/concept';
 import {BootstrapFormValidationDirective} from '../../directives/bootstrap-form-validation';
 import {KeyValuePipe} from '@angular/common';
 import {NgbAlert, NgbCollapse, NgbTooltip} from '@ng-bootstrap/ng-bootstrap';
@@ -62,8 +62,8 @@ export class EditGeographicalExtend {
   };
 
   // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
-  static value2Form = (fb: NonNullableFormBuilder, ge: GeographicalExtend|undefined = undefined) => {
-    const getCenterCoordinates = (ge: GeographicalExtend|undefined): [number, number] => {
+  static value2Form = (fb: NonNullableFormBuilder, ge: GeographicalExtent|undefined = undefined) => {
+    const getCenterCoordinates = (ge: GeographicalExtent|undefined): [number, number] => {
       if (!ge) return [0, 0];
       let geoJSON: ReturnType<typeof check>;
       try {
@@ -87,7 +87,7 @@ export class EditGeographicalExtend {
 
   static form2Value = (
     ge: ReturnType<ReturnType<typeof EditGeographicalExtend.value2Form>['getRawValue']>
-  ): GeographicalExtend =>
+  ): GeographicalExtent =>
       ({
         center: JSON.stringify({type: 'Point', coordinates: [Number(ge.centerLng), Number(ge.centerLat)]}),
         certainty: ge.certainty,

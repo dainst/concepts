@@ -49,7 +49,7 @@ export function* dummyConceptGenerator(): Generator<Concept> {
   while (index++ < Infinity) {
     const numbers = generateNumbers(index);
     yield {
-      temporalExtends: [{
+      temporalExtents: [{
         start: {
           precision: 0,
           certainty: 0,

@@ -220,7 +220,7 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
     if (selector.limit && found > selector.limit) return NaN;
     if (selector.limit && found < selector.limit)
       return Number(selector.offset) + found;
-    if (selector.id && selector.type) return found; // 0 or 1
+    if (selector.id || selector.identity) return 1;
     return this.getAvailableSearchResultCount(selector);
   }
 
@@ -232,11 +232,10 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
     return res.rows[0].count;
   }
 
-  async getConcept(type: string, id: string, requester: User|null = null): Promise<Concept | null> {
+  async getConcept(id: string, requester: User|null = null): Promise<Concept | null> {
     const conceptRows = await this.queryConcepts({
       ...this.ss.get(),
       ...{preferredLanguage: requester ? requester.preferredLanguage : this.ss.get().preferredLanguage},
-      type,
       id,
       limit: 1,
       offset: 0,
@@ -272,9 +271,9 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
     };
   }
 
-  async getConceptHistory(type: string, id: string): Promise<ConceptHistory> {
+  async getConceptHistory(id: string): Promise<ConceptHistory> {
     return (
-      await this.query<HistoryRow>(getConceptHistorySql, [type, id])
+      await this.query<HistoryRow>(getConceptHistorySql, [id])
     ).rows.map(convertHistoryRow);
   }
 
@@ -282,14 +281,11 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
     if (!user.groups.includes(concept.domain)) throw new ApiError('no-domain-access-write', [concept.domain]);
 
     const commands: SqlCommand[] = [['set constraints all deferred;']];
-    if (!concept.id.id) {
+    if (!concept.id) {
       const insertConcept = insertSql.concept(concept);
       concept = {
         ...concept,
-        id: {
-          id: insertConcept[1],
-          type: concept.id.type
-        }
+        id: insertConcept[1] // TODO x check this
       };
       commands.push(
         insertConcept,
@@ -298,10 +294,7 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
       );
 
     } else {
-      const currentVersion = await this.getConcept(
-        concept.id.type,
-        concept.id.id
-      );
+      const currentVersion = await this.getConcept(concept.id);
       if (currentVersion) {
         const eventSql = insertSql.conceptHistory(concept.id, 'edit', user.email);
         commands.push(
@@ -314,16 +307,18 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
           ...conceptItemDiff('labels', currentVersion, concept)
             .map(getItemId)
             .map(deleteSql.label),
-          ...conceptItemDiff('geographicalExtends', currentVersion, concept)
+          ...conceptItemDiff('geographicalExtents', currentVersion, concept)
             .map(getItemId)
-            .map(deleteSql.geographicalExtend),
-          ...conceptItemDiff('temporalExtends', currentVersion, concept)
+            .map(deleteSql.geographicalExtent),
+          ...conceptItemDiff('temporalExtents', currentVersion, concept)
             .map(getItemId)
-            .map(deleteSql.temporalExtend),
-          ...relationsDiff(currentVersion, concept).map(deleteSql.relation),
+            .map(deleteSql.temporalExtent),
           ...conceptItemDiff('sources', currentVersion, concept)
             .map(getItemId)
-            .map(deleteSql.source)
+            .map(deleteSql.source),
+          ...conceptItemDiff('identities', currentVersion, concept)
+            .map(deleteSql.identity),
+          ...relationsDiff(currentVersion, concept).map(deleteSql.relation)
         ];
         commands.push(...deleteRemoved);
 
@@ -351,17 +346,20 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
       ...(concept.labels ?? []).map(label =>
         insertSql.label(concept.id, label)
       ),
-      ...(concept.temporalExtends ?? []).map(te =>
-        insertSql.temporalExtend(concept.id, te)
+      ...(concept.temporalExtents ?? []).map(te =>
+        insertSql.temporalExtent(concept.id, te)
       ),
-      ...(concept.geographicalExtends ?? []).map(ge =>
-        insertSql.geographicalExtend(concept.id, ge)
+      ...(concept.geographicalExtents ?? []).map(ge =>
+        insertSql.geographicalExtent(concept.id, ge)
       ),
       ...unpackRelationSets(concept.id, concept.relations ?? []).map(r =>
         insertSql.relation(concept.id, r)
       ),
       ...(concept.sources ?? []).map(s =>
         insertSql.source(concept.id, s)
+      ),
+      ...(concept.identities ?? []).map(i =>
+        insertSql.identity(concept.id, i)
       )
     );
 

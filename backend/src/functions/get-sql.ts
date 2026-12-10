@@ -12,7 +12,7 @@ export const getConceptHistorySql =
     left join users on users.email = concept_history.user_email
     left join app_concept_snapshots on concept_history.id = app_concept_snapshots.event_id
   where
-    concept_type = $1 and concept_id = $2
+    concept_id = $1
   order by timestamp`;
 
 export const getDomainSql =

@@ -9,25 +9,27 @@ export type LabelType = typeof labelTypes[number];
 
 export const conceptTypes = [
   'concepts',
-  'chronontology',
-  'idai.gazetteer',
-  'cidoc.crm.relationship',
-  'idai.thesauri',
+  'chronOntology',
+  'iDai.gazetteer',
+  'iDai.thesauri',
+  'olo',
   'url',
   'pleiades',
   'geonames',
   'skos',
   'owl',
   'rdfs',
-  'language'
+  'language',
+  'gnd',
+  'arachne',
+  'iso639_1',
+  'iso639_2',
+  'iso639_3'
 ] as const;
 
-export type ConceptType = typeof conceptTypes[number];
+export type IdentityType = typeof conceptTypes[number];
 
-export interface ConceptId {
-  readonly id: string;
-  readonly type: ConceptType;
-}
+export type ConceptId = string;
 
 export type PreferredLabels = {
   readonly [type in LabelType]?: string;
@@ -46,11 +48,11 @@ export interface LabelledConcept extends ConceptAbstract {
 }
 
 export interface GeographicalConcept extends ConceptAbstract {
-  readonly geographicalExtends: GeographicalExtend[];
+  readonly geographicalExtents: GeographicalExtent[];
 }
 
 export interface TemporalConcept extends ConceptAbstract {
-  readonly temporalExtends: TemporalExtend[];
+  readonly temporalExtends: TemporalExtent[];
 }
 
 export interface LastEvent {
@@ -58,10 +60,17 @@ export interface LastEvent {
   value?: string;
 }
 
+export interface Identity {
+  readonly id: string;
+  readonly type: IdentityType;
+  readonly conceptId?: string;
+}
+
 export interface Concept extends ConceptAbstract {
   readonly domain: string;
-  readonly temporalExtends?: TemporalExtend[];
-  readonly geographicalExtends?: GeographicalExtend[];
+  readonly identities?: Identity[]; // TODO x is it optional?
+  readonly temporalExtents?: TemporalExtent[];
+  readonly geographicalExtents?: GeographicalExtent[];
   readonly labels?: Label[];
   readonly relations?: RelationSet[];
   readonly lastEvent?: LastEvent;
@@ -69,21 +78,21 @@ export interface Concept extends ConceptAbstract {
 }
 
 export interface RelationSet { // TODO better naming of properties, maybe remove this at all?
-  readonly relation: ConceptId;
+  readonly relation: Identity;
   readonly objects: RelationSetObject[];
 }
 
-export interface RelationSetObject extends ConceptId {
+export interface RelationSetObject extends Identity {
   readonly relationId?: string;
 }
 
 export interface RelationWithOutSubject {
-  readonly predicate: ConceptId;
-  readonly object: ConceptId;
+  readonly predicate: Identity;
+  readonly object: Identity;
 }
 
 export interface Relation extends RelationWithOutSubject {
-  readonly subject: ConceptId;
+  readonly subject: Identity;
 }
 
 export interface Source {
@@ -106,13 +115,13 @@ export interface TemporalBound {
   readonly max: number;
 }
 
-export interface TemporalExtend {
+export interface TemporalExtent {
   readonly start: TemporalBound;
   readonly end: TemporalBound;
   readonly id?: string;
 }
 
-export interface GeographicalExtend {
+export interface GeographicalExtent {
   readonly center: string;
   readonly shape: string | null;
   readonly certainty: number;

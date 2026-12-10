@@ -5,11 +5,8 @@ describe("conceptItemDiff", () => {
   it("should substract", () => {
     const c1: Concept = {
       domain: '',
-      geographicalExtends: [],
-      id: {
-        id: "c1",
-        type: "test"
-      },
+      geographicalExtents: [],
+      id: "test/c1",
       labels: [{
         id: 'l1',
         type: "title",
@@ -25,15 +22,12 @@ describe("conceptItemDiff", () => {
       }
       ],
       relations: [],
-      temporalExtends: []
+      temporalExtents: []
     };
     const c2: Concept = {
       domain: '',
-      geographicalExtends: [],
-      id: {
-        id: "c1",
-        type: "test"
-      },
+      geographicalExtents: [],
+      id: "test/c1",
       labels: [{
         id: 'l2',
         type: "title",
@@ -43,7 +37,7 @@ describe("conceptItemDiff", () => {
       }
       ],
       relations: [],
-      temporalExtends: []
+      temporalExtents: []
     };
     const intersection = conceptItemDiff('labels', c1, c2);
     console.log(intersection.map(getItemId))

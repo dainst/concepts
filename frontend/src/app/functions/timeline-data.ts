@@ -16,8 +16,8 @@ export const prepareTimelineData = (concepts: Concept[]): TimeLineData => {
     `${id.id}-${id.type}`; // TODO find a better way of serialization or use the id obj.
 
   const createPeriod = (concept: Concept, number: number): Period | undefined => {
-    if (!concept.temporalExtends?.length) return undefined;
-    let timespan = concept.temporalExtends[0]; // TODO what if there are more?
+    if (!concept.temporalExtents?.length) return undefined;
+    let timespan = concept.temporalExtents[0]; // TODO what if there are more?
     return {
       id: serializeId(concept.id),
       conceptId: concept.id,

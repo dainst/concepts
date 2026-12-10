@@ -1,13 +1,13 @@
 import {
   Concept,
-  GeographicalExtend,
+  GeographicalExtent, Identity,
   Label, LastEvent,
   RelationSet, Source,
-  TemporalExtend
+  TemporalExtent
 } from 'common/interfaces/concept';
 import {
-  ConceptRow, GeographicalExtendsAgg,
-  LabelsAgg, RelationsAgg, SourceAgg, TemporalExtendsAgg
+  ConceptRow, GeographicalExtentsAgg,
+  LabelsAgg, RelationsAgg, SourceAgg, TemporalExtentsAgg
 } from '../interfaces/concept-row';
 import {isConceptHistoryEventType} from 'common/functions/concept-history.typeguards';
 
@@ -52,7 +52,7 @@ const convertLabel = (cell: LabelsAgg): Label => ({
   ...{id: cell.id}
 });
 
-const convertGeographicalExtend = (cell: GeographicalExtendsAgg): GeographicalExtend => ({
+const convertGeographicalExtent = (cell: GeographicalExtentsAgg): GeographicalExtent => ({
   center: cell.center,
   shape: cell.shape,
   certainty: parseFloat(cell.certainty),
@@ -60,7 +60,7 @@ const convertGeographicalExtend = (cell: GeographicalExtendsAgg): GeographicalEx
   ...{id: cell.id}
 });
 
-const convertTemporalExtend = (cell: TemporalExtendsAgg): TemporalExtend => ({
+const convertTemporalExtent = (cell: TemporalExtentsAgg): TemporalExtent => ({
   start: {
     precision: cell.start_precision,
     certainty: cell.start_certainty,
@@ -80,10 +80,7 @@ const convertTemporalExtend = (cell: TemporalExtendsAgg): TemporalExtend => ({
 // TODO later, if structures are more final we form the correct JSON syntax already with SQL command for more effectivity
 // TODO remove includeLabels as a parameter and treat title as proper shard
 export const convertConceptRow  = (row: ConceptRow): Concept => {
-  const id = {
-    id: row.id,
-    type: row.type
-  };
+  const id = row.id;
 
   const lastEvent: LastEvent|undefined = isConceptHistoryEventType(row.last_event) ? {type: row.last_event} : undefined;
   if (lastEvent && row.last_event_value && typeof row.last_event_value === 'string') {
@@ -95,10 +92,10 @@ export const convertConceptRow  = (row: ConceptRow): Concept => {
   const labels: Label[] = (row.labels ?? []).map(convertLabel);
 
   // TODO distinguish between is not geographical at all and has no coordinates
-  const geographicalExtends: GeographicalExtend[] = (row.geographical_extends ?? []).map(convertGeographicalExtend);
+  const geographicalExtents: GeographicalExtent[] = (row.geographical_extents ?? []).map(convertGeographicalExtent);
 
   // TODO distinguish between is not temporal at all and has no coordinates
-  const temporalExtends: TemporalExtend[] = (row.temporal_extends ?? []).map(convertTemporalExtend);
+  const temporalExtents: TemporalExtent[] = (row.temporal_extents ?? []).map(convertTemporalExtent);
 
   const relations: RelationSet[] = row.relations ? convertRelationAgg(row.relations) : [];
 
@@ -106,6 +103,8 @@ export const convertConceptRow  = (row: ConceptRow): Concept => {
   const description = row.description ?? '';
 
   const sources: Source[] = (row.sources || []).map(convertSourceAgg);
+
+  const identities: Identity[] = row.identities || [];
 
   return  {
     id,
@@ -115,8 +114,9 @@ export const convertConceptRow  = (row: ConceptRow): Concept => {
     ...(title.length && {description}),
     ...(labels.length && {labels}),
     ...(relations.length && {relations}),
-    ...(geographicalExtends.length && {geographicalExtends}),
-    ...(temporalExtends.length && {temporalExtends}),
-    ...(sources.length && {sources})
+    ...(geographicalExtents.length && {geographicalExtents}),
+    ...(temporalExtents.length && {temporalExtents}),
+    ...(sources.length && {sources}),
+    ...(identities.length && {identities})
   };
 };

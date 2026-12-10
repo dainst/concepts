@@ -1,4 +1,4 @@
-import {Concept} from './concept';
+import {Concept, Identity, IdentityType} from './concept';
 import {Settings} from './settings';
 
 export interface SearchResult {
@@ -16,7 +16,8 @@ export const searchShards = [
   'temporal_extends',
   'title',
   'description',
-  'sources'
+  'sources',
+  'identities'
 ] as const;
 
 export type SearchShard = typeof searchShards[number];
@@ -26,7 +27,6 @@ export interface ConceptSelector {
   quickConcept?: string;
   domain?: string | string[];
   id?: string;
-  type?: string | string[];
   limit?: number;
   offset?: number;
   shards?: SearchShard[];
@@ -36,6 +36,8 @@ export interface ConceptSelector {
   geoExportFormat?: 'GeoJSON' | 'WKT';
   includeIds?: boolean;
   includeDeleted?: boolean;
+  identity?: Identity;
+  type?: IdentityType;
 }
 
 export type ConceptQueryWithSettings =

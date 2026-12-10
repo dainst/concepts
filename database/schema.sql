@@ -1,16 +1,23 @@
 create type id_type as enum (
   'concepts',
-  'chronontology',
-  'idai.gazetteer',
-  'cidoc.crm.relationship',
-  'idai.thesauri',
+
+  'chronOntology',
+  'iDai.gazetteer',
+  'iDai.thesauri',
+  'olo',
+
   'url',
   'pleiades',
   'geonames',
+
   'skos',
   'owl',
   'rdfs',
-  'language'
+
+  'language',
+
+  'gnd',
+  'arachne'
 );
 
 create type label_type as enum (
@@ -24,29 +31,39 @@ create table domains (
 
 create table concepts (
   id text not null,
-  type id_type not null,
   domain_id varchar(25) not null,
   foreign key (domain_id)
     references domains (id) deferrable initially immediate,
-  primary key (id, type)
+  primary key (id)
+);
+
+create table identities (
+  id text not null,
+  type id_type not null,
+  timestamp timestamp default current_timestamp,
+  concept_id text,
+  primary key (id, type, concept_id),
+  foreign key (concept_id)
+    references concepts (id) deferrable initially immediate
 );
 
 create table inversions (
   concept1_id text not null,
-  concept1_type id_type not null,
   concept2_id text not null,
-  concept2_type id_type not null,
-  primary key (concept1_id, concept1_type, concept2_id, concept2_type),
-  unique (concept2_id, concept2_type, concept1_id, concept1_type)
+  primary key (concept1_id, concept2_id),
+  unique (concept2_id, concept1_id), -- this seems to duplicate primary key, but it had some reason ? TODO check
+  foreign key (concept1_id)
+    references concepts (id) deferrable initially immediate,
+  foreign key (concept2_id)
+    references concepts (id) deferrable initially immediate
 );
 
 create table domain_roots (
   concept_id text not null,
-  concept_type id_type not null,
   domain_id varchar(25) not null,
   primary key (domain_id),
-  foreign key (concept_id, concept_type)
-    references concepts (id, type) deferrable initially immediate,
+  foreign key (concept_id)
+    references concepts (id) deferrable initially immediate,
   foreign key (domain_id)
     references domains (id) deferrable initially immediate
 );
@@ -55,7 +72,6 @@ create table labels (
   id uuid primary key default uuidv7(),
 
   concept_id text not null,
-  concept_type id_type not null,
 
   type label_type not null,
   label text,
@@ -63,34 +79,32 @@ create table labels (
   transliteration text,
   is_preferred boolean,
 
-  foreign key (concept_id, concept_type)
-    references concepts (id, type) deferrable initially immediate,
+  foreign key (concept_id)
+    references concepts (id) deferrable initially immediate,
 
-  constraint l_unique_id_concept unique(id, concept_id, concept_type)
+  constraint l_unique_id_concept unique(id, concept_id)
 );
 
-create table geographical_extends (
+create table geographical_extents (
   id uuid primary key default uuidv7(),
 
   concept_id text not null,
-  concept_type id_type not null,
 
   center geography(Point, 4326) not null,
   shape geometry(Multipolygon, 4326),
   certainty smallint check (certainty between 0 and 100),
   precision smallint check (precision between 0 and 100),
 
-  foreign key (concept_id, concept_type)
-    references concepts (id, type) deferrable initially immediate,
+  foreign key (concept_id)
+    references concepts (id) deferrable initially immediate,
 
-  constraint ge_unique_id_concept unique(id, concept_id, concept_type)
+  constraint ge_unique_id_concept unique(id, concept_id)
 );
 
-create table temporal_extends (
+create table temporal_extents (
   id uuid primary key default uuidv7(),
 
   concept_id text not null,
-  concept_type id_type not null,
 
   start_min bigint,
   start_max bigint,
@@ -101,24 +115,23 @@ create table temporal_extends (
   start_certainty smallint check (start_certainty between 0 and 100),
   end_certainty smallint check (end_certainty between 0 and 100),
 
-  foreign key (concept_id, concept_type)
-    references concepts (id, type) deferrable initially immediate,
+  foreign key (concept_id)
+    references concepts (id) deferrable initially immediate,
 
-  constraint te_unique_id_concept unique(id, concept_id, concept_type)
+  constraint te_unique_id_concept unique(id, concept_id)
 );
 
 create table sources (
   id uuid primary key default uuidv7(),
 
   concept_id text not null,
-  concept_type id_type not null,
 
   reference text,
 
-  foreign key (concept_id, concept_type)
-    references concepts (id, type) deferrable initially immediate,
+  foreign key (concept_id)
+    references concepts (id) deferrable initially immediate,
 
-  constraint s_unique_id_concept unique(id, concept_id, concept_type)
+  constraint s_unique_id_concept unique(id, concept_id)
 );
 
 create table relations (
@@ -136,14 +149,7 @@ create table relations (
     predicate_type,
     object_id,
     object_type
-  ),
-
-  foreign key (subject_id, subject_type)
-    references concepts (id, type) deferrable initially immediate,
-  foreign key (predicate_id, predicate_type)
-    references concepts (id, type) deferrable initially immediate,
-  foreign key (object_id, object_type)
-    references concepts (id, type) deferrable initially immediate
+  )
 );
 
 create table users (
@@ -166,7 +172,6 @@ create table concept_history (
   id uuid primary key default uuidv7(),
 
   concept_id text not null,
-  concept_type id_type not null,
 
   user_email text not null,
 
@@ -178,8 +183,8 @@ create table concept_history (
 
   foreign key (user_email)
     references users (email),
-  foreign key (concept_id, concept_type)
-    references concepts (id, type) deferrable initially immediate
+  foreign key (concept_id)
+    references concepts (id) deferrable initially immediate
 );
 
 create table meta (
@@ -190,12 +195,12 @@ create table meta (
 
 
 insert into users (name, email) values ('importer', '@importer');
-insert into meta (key, val) values ('schema-version', '0.5.0');
+insert into meta (key, val) values ('schema-version', '0.6.0');
 
 
 create index labels_label_trgm_idx on labels using gin (label gin_trgm_ops);
-create index labels_concept_id_type_idx on labels (concept_id, concept_type);
-create index geographical_extends_concept_id_type_idx on geographical_extends (concept_id, concept_type);
-create index temporal_extends_concept_id_type_idx on temporal_extends (concept_id, concept_type);
+create index labels_concept_id_type_idx on labels (concept_id);
+create index geographical_extents_concept_id_type_idx on geographical_extents (concept_id);
+create index temporal_extents_concept_id_type_idx on temporal_extents (concept_id);
 create index relations_object_id_type_idx on relations (object_id, object_type);
-create index concept_history_latest_idx on concept_history (concept_id, concept_type, timestamp desc) include (event);
+create index concept_history_latest_idx on concept_history (concept_id, timestamp desc) include (event);

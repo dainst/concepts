@@ -1,6 +1,6 @@
 import {Component, input, output} from '@angular/core';
 import {FormControl, FormGroup, NonNullableFormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
-import {TemporalExtend} from 'concepts-common/interfaces/concept';
+import {TemporalExtent} from 'concepts-common/interfaces/concept';
 import {BootstrapFormValidationDirective} from '../../directives/bootstrap-form-validation';
 
 @Component({
@@ -29,7 +29,7 @@ export class EditTemporalExtend {
   >();
 
   // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
-  static value2Form = (fb: NonNullableFormBuilder, te: TemporalExtend|undefined = undefined) => {
+  static value2Form = (fb: NonNullableFormBuilder, te: TemporalExtent|undefined = undefined) => {
     return fb.group({
       startMin: [te?.start.min || 100],
       startMax: [te?.start.max || 100],
@@ -45,7 +45,7 @@ export class EditTemporalExtend {
 
   static form2Value = (
     te: ReturnType<ReturnType<typeof EditTemporalExtend.value2Form>['getRawValue']>
-  ): TemporalExtend =>
+  ): TemporalExtent =>
     ({
       start: {
         precision: te.startPrecision,

@@ -9,11 +9,10 @@ export class HistoryController {
   ) {
   }
 
-  @Get(':type/:id')
+  @Get(':id')
   async get(
-    @Param('type') type: string,
     @Param('id') id: string
   ): Promise<ConceptHistory> {
-    return await this.db.getConceptHistory(type, id);
+    return await this.db.getConceptHistory(id);
   }
 }

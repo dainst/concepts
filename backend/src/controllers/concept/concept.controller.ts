@@ -16,14 +16,13 @@ export class ConceptController {
   ) {
   }
 
-  @Get(':type/:id')
+  @Get(':id')
   async get(
-    @Param('type') type: string,
     @Param('id') id: string,
     @UserDecorator() user: User | null
   ): Promise<Concept> {
-    const c = await this.db.getConcept(type, id, user);
-    if (!c) throw new ApiError('not-found', ['concept', type, id]);
+    const c = await this.db.getConcept(id, user);
+    if (!c) throw new ApiError('not-found', ['concept', id]);
     return c;
   }
 
@@ -36,7 +35,7 @@ export class ConceptController {
   ): Promise<ConceptId> {
     if (!user) throw new UnauthorizedException();
     const upcertedConceptId = await this.db.upcertConcept(concept, user);
-    const updated = (upcertedConceptId.id === concept.id.id) && (upcertedConceptId.type === concept.id.type);
+    const updated = (upcertedConceptId === concept.id);
     this.httpAdapterHost.httpAdapter.status(res, updated ? 200 : 201);
     return upcertedConceptId;   // TODO: make it return the whole object
   }

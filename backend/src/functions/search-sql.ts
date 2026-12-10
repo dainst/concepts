@@ -46,7 +46,7 @@ export const buildWhere = (selector: ConceptSelector): SqlCommand => {
         case 'type':
           if (Array.isArray(selector.type))
             return [
-              joinSqlFragments('or', selector.type.map(type => [`app_concepts.type = ¿`, type]))
+              joinSqlFragments('or', selector.type.map(type => [`app_concepts.type = ¿`, type])) // TODO x this is wrong
             ];
           else
             return [[`app_concepts.type = ¿`, selector.type!]];
@@ -57,6 +57,8 @@ export const buildWhere = (selector: ConceptSelector): SqlCommand => {
             ];
           else
             return [[`app_concepts.domain_id = ¿`, selector.domain!]];
+        case 'identity':
+          return []; // TODO x implement
         case 'limit':
         case 'offset':
         default:
@@ -110,7 +112,7 @@ export const searchSql = (selector: ConceptQueryWithSettings): SqlCommand => {
             ${includeIds}
           )) as labels
         from labels
-        where app_concepts.id = labels.concept_id and app_concepts.type = labels.concept_type
+        where app_concepts.id = labels.concept_id
       ) on true`],
     relations: [`left join lateral (
         select
@@ -138,7 +140,7 @@ export const searchSql = (selector: ConceptQueryWithSettings): SqlCommand => {
             ${includeIds}
           )) as temporal_extends
         from temporal_extends
-        where app_concepts.id = temporal_extends.concept_id and app_concepts.type = temporal_extends.concept_type
+        where app_concepts.type = temporal_extends.concept_type
       ) on true`],
     title: [`left join lateral (
         select
@@ -149,7 +151,7 @@ export const searchSql = (selector: ConceptQueryWithSettings): SqlCommand => {
             else 0
           end as rank
         from labels
-        where concept_type = app_concepts.type and concept_id = app_concepts.id
+        where concept_id = app_concepts.id
         and labels.type = 'title'
         order by rank desc
         limit 1
@@ -163,7 +165,7 @@ export const searchSql = (selector: ConceptQueryWithSettings): SqlCommand => {
             else 0
           end as rank
         from labels
-        where concept_type = app_concepts.type and concept_id = app_concepts.id
+        where concept_id = app_concepts.id
         and labels.type = 'description'
         order by rank desc
         limit 1
@@ -177,7 +179,19 @@ export const searchSql = (selector: ConceptQueryWithSettings): SqlCommand => {
           )) as sources
         from sources
         where
-          (app_concepts.id = sources.concept_id and app_concepts.type = sources.concept_type)
+          (app_concepts.id = sources.concept_id)
+      ) on true`
+    ],
+    identities: [
+      `left join lateral (
+        select
+          json_agg(json_build_object(
+            'reference', reference
+            ${includeIds}
+          )) as identities
+        from identities
+        where
+          (app_concepts.id = identities.concept_id)
       ) on true`
     ]
   };

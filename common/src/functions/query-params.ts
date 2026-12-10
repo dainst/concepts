@@ -1,6 +1,6 @@
 import {ConceptSelector} from '../interfaces/search';
-import {isSearchShard} from './search.typeguards';
 import {isConceptType} from './constants.typeguards';
+import {isSearchShard} from './search.typeguards';
 
 export const queryParamsToConceptSelector = (queryParams: Record<string,string|string[]>): ConceptSelector => {
   const query: ConceptSelector = {};
@@ -19,12 +19,6 @@ export const queryParamsToConceptSelector = (queryParams: Record<string,string|s
 
   if (typeof queryParams['id'] === 'string')
     query.id = queryParams['id'];
-
-  if (isConceptType(queryParams['type']))
-    query.type = queryParams['type'];
-  if (Array.isArray(queryParams['type']))
-    query.type = queryParams['type']
-      .filter(isConceptType);
 
   if (typeof queryParams['limit'] === 'string')
     query.limit = parseInt(queryParams['limit']);

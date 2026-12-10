@@ -7,7 +7,7 @@ import {
 } from '@ng-bootstrap/ng-bootstrap';
 import {EditLabel} from '../edit-label/edit-label';
 import {BackendService} from '../../services/backend.service';
-import {Concept, ConceptType} from 'concepts-common/interfaces/concept';
+import {Concept, IdentityType} from 'concepts-common/interfaces/concept';
 import {lastValueFrom} from 'rxjs';
 import {Router} from '@angular/router';
 import {MessageService} from '../../services/message.service';
@@ -49,7 +49,7 @@ export class ConceptViewEdit extends ConceptViewComponent {
 
   readonly form = this.fb.group({
     id: this.fb.group({
-      type: this.fb.control<ConceptType>('concepts'),
+      type: this.fb.control<IdentityType>('concepts'),
       id: ['']
     }),
     domain: ['default', Validators.required],
@@ -98,13 +98,13 @@ export class ConceptViewEdit extends ConceptViewComponent {
 
     resetFormArray(
       this.form.controls.geographicalExtend,
-      concept.geographicalExtends || [],
+      concept.geographicalExtents || [],
       ge => EditGeographicalExtend.value2Form(this.fb, ge)
     );
 
     resetFormArray(
       this.form.controls.temporalExtend,
-      concept.temporalExtends || [],
+      concept.temporalExtents || [],
       te => EditTemporalExtend.value2Form(this.fb, te)
     );
 
@@ -163,8 +163,8 @@ export class ConceptViewEdit extends ConceptViewComponent {
         ...value.title.map(EditLabel.form2Value('title')),
         ...value.description.map(EditLabel.form2Value('description'))
       ],
-      geographicalExtends: value.geographicalExtend.map(EditGeographicalExtend.form2Value),
-      temporalExtends: value.temporalExtend.map(EditTemporalExtend.form2Value),
+      geographicalExtents: value.geographicalExtend.map(EditGeographicalExtend.form2Value),
+      temporalExtents: value.temporalExtend.map(EditTemporalExtend.form2Value),
       relations: packRelationSets(value.relation.map(EditRelation.form2Value)),
       sources: value.sources.map(EditSource.form2Value)
     };
