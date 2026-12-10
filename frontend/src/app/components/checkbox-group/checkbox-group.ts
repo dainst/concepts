@@ -2,7 +2,6 @@ import {Component, input, model} from '@angular/core';
 import {FormValueControl} from '@angular/forms/signals';
 import {AsyncPipe, JsonPipe, NgTemplateOutlet} from '@angular/common';
 import {CheckboxGroupOption} from '../../interfaces/checkbox-group';
-import {isConceptId} from 'concepts-common/functions/concept.typeguards';
 import {TitlePipe} from '../../pipes/title-pipe';
 
 
@@ -162,6 +161,4 @@ export class CheckboxGroupComponent implements FormValueControl<string[]> {
 
     return result;
   }
-
-  protected readonly isConceptId = isConceptId;
 }

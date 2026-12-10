@@ -13,9 +13,6 @@ import {Concept} from 'concepts-common/interfaces/concept';
 export class NewConcept {
   protected newConcept: Concept = {
     domain: 'default',
-    id: {
-      id: '',
-      type: 'concepts'
-    }
+    id: ''
   };
 }

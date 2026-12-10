@@ -5,7 +5,7 @@ import {ActivatedRoute, Router} from '@angular/router';
 import {ConceptSelector} from 'concepts-common/interfaces/search';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {map, startWith, Subscription} from 'rxjs';
-import {conceptTypes} from 'concepts-common/interfaces/concept';
+import {IdentityType, idTypes} from 'concepts-common/interfaces/concept';
 import {CheckboxGroupComponent} from '../checkbox-group/checkbox-group';
 import {queryParamsToConceptSelector} from 'concepts-common/functions/query-params';
 import {paramMapToRecord} from '../../functions/query-params';
@@ -16,6 +16,7 @@ import {
   NgbAccordionBody, NgbAccordionButton, NgbAccordionCollapse,
   NgbAccordionDirective, NgbAccordionHeader, NgbAccordionItem
 } from '@ng-bootstrap/ng-bootstrap';
+import {isIdentityType} from 'concepts-common/functions/constants.typeguards';
 
 @Component({
   selector: 'app-search',
@@ -47,7 +48,7 @@ export class SearchComponent implements OnDestroy {
       children: SearchComponent.domainsToOptions(domain.subDomains ?? [])
     }));
 
-  readonly conceptTypes = conceptTypes
+  readonly conceptTypes = idTypes
     .map((type: string): CheckboxGroupOption => ({label: type, value: type}));
   readonly domains =
     toSignal(
@@ -71,10 +72,16 @@ export class SearchComponent implements OnDestroy {
   constructor() {
     this.subscription = this.searchInUrl$
       .subscribe(lastSearch => {
+
+        const type: IdentityType[] = (Array.isArray(lastSearch.type) ? lastSearch.type : [lastSearch.type])
+          .filter(isIdentityType);
+        const domain =  (Array.isArray(lastSearch.domain) ?  lastSearch.domain : [lastSearch.domain])
+          .filter(s => typeof s ==='string');
+
         this.query = {
           ...lastSearch,
-          ...(lastSearch.type && {type: !Array.isArray(lastSearch.type) ? [lastSearch.type]: lastSearch.type}),
-          ...(lastSearch.domain && {domain: !Array.isArray(lastSearch.domain) ? [lastSearch.domain]: lastSearch.domain})
+          ...(type.length && {type}),
+          ...(domain.length && {domain})
         };
 
         if (!this.filtersAcc) return;

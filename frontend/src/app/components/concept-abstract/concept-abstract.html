@@ -10,9 +10,9 @@
       <strong>Achtung!</strong>
       Dieses Konzept wurde gegen
       @if (concept().lastEvent?.value; as replacementId) {
-        <a [routerLink]="`/concept/${concept().id.type}/${concept().lastEvent?.value}`">
-          #{{concept().id.type}}/{{concept().lastEvent?.value}}
-          ({{ {type: concept().id.type, id: replacementId} | title | async}})
+        <a [routerLink]="`/concept/${concept().lastEvent?.value}`">
+          #{{concept().lastEvent?.value}}
+          ({{ replacementId | title | async}})
         </a>
       } @else {
         unbekannt

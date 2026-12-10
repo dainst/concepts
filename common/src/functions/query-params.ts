@@ -1,5 +1,5 @@
 import {ConceptSelector} from '../interfaces/search';
-import {isConceptType} from './constants.typeguards';
+import {isIdentityType} from './constants.typeguards';
 import {isSearchShard} from './search.typeguards';
 
 export const queryParamsToConceptSelector = (queryParams: Record<string,string|string[]>): ConceptSelector => {

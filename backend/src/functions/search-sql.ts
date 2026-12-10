@@ -140,7 +140,7 @@ export const searchSql = (selector: ConceptQueryWithSettings): SqlCommand => {
             ${includeIds}
           )) as temporal_extends
         from temporal_extends
-        where app_concepts.type = temporal_extends.concept_type
+        where app_concepts.id = temporal_extends.concept_id
       ) on true`],
     title: [`left join lateral (
         select

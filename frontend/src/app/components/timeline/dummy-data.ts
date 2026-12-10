@@ -1,4 +1,4 @@
-import {Concept, ConceptId} from 'concepts-common/interfaces/concept';
+import {Concept, ConceptId, Identity, ResolvedIdentity} from 'concepts-common/interfaces/concept';
 
 interface GeneratedNumbers {
   nr: number,
@@ -40,9 +40,10 @@ const generateNumbers = (nr: number): GeneratedNumbers => {
 };
 
 export function* dummyConceptGenerator(): Generator<Concept> {
-  const makeObj = (i: number): ConceptId => ({
+  const makeObj = (i: number): ResolvedIdentity => ({
     id: String(i),
-    type: 'concepts'
+    type: 'concepts',
+    conceptId: `relations/${i}`
   });
 
   let index = 0;
@@ -84,29 +85,29 @@ export function* dummyConceptGenerator(): Generator<Concept> {
         {
           relation: {
             id: 'hasPart',
-            type: 'chronontology'
+            type: 'chronOntology',
+            conceptId: 'chronOntology/hasPart'
           },
           objects: numbers.children.map(makeObj)
         },
         {
           relation: {
             id: 'isFollowedBy',
-            type: 'chronontology'
+            type: 'chronOntology',
+            conceptId: 'chronOntology/isFollowedBy'
           },
           objects: numbers.successor ? [makeObj(numbers.successor)] : []
         },
         {
           relation: {
             id: 'isPartOf',
-            type: 'chronontology'
+            type: 'chronOntology',
+            conceptId: 'chronOntology/isPartOf'
           },
           objects: numbers.parent ? [makeObj(numbers.parent)] : []
         }
       ],
-      id: {
-        id: String(index),
-        type: 'concepts'
-      }
+      id: String(index)
     };
   }
 }

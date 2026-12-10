@@ -1,14 +1,12 @@
 import {
   ConceptId,
-  Identity,
   Relation,
   RelationSet,
-  RelationSetObject,
-  RelationWithOutSubject
+  RelationWithOutSubject, ResolvedIdentity
 } from '../interfaces/concept';
 import {isIdentity} from './concept.typeguards';
 
-export const unpackRelationSets  = (subject: Identity | ConceptId, rss: RelationSet[]): Relation[] =>
+export const unpackRelationSets  = (subject: ResolvedIdentity | ConceptId, rss: RelationSet[]): Relation[] =>
   rss
     .flatMap(unpackRelationSet)
     .map(r => ({
@@ -18,18 +16,16 @@ export const unpackRelationSets  = (subject: Identity | ConceptId, rss: Relation
 
 export const unpackRelationSet = (rs: RelationSet): RelationWithOutSubject[] =>
   rs.objects
-    .map(rso => ({
-      predicate: {type: rs.relation.type, id: rs.relation.id},
-      object: {type: rso.type, id: rso.id}
-    }));
+    .map(object => ({predicate: rs.relation, object}));
 
 export const packRelationSets = (relations: Relation[]|RelationWithOutSubject[]): RelationSet[] => {
   return relations
     .reduce(
       (agg: RelationSet[], r: Relation|RelationWithOutSubject): RelationSet[] => {
-        const rso: RelationSetObject = {
+        const rso: ResolvedIdentity = {
           id: r.object.id,
-          type: r.object.type // TODO x concept Id ggf
+          type: r.object.type,
+          conceptId: r.object.conceptId
         };
         const entryIndex = agg
           .findIndex((rs: RelationSet): boolean => rs.relation.id === r.predicate.id && rs.relation.type === r.predicate.type);

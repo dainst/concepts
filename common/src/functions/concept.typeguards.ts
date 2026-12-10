@@ -1,7 +1,26 @@
 // generated with script/creates-typeguards.ts
 
-import {ConceptAbstract, RelatedConcept, LabelledConcept, GeographicalConcept, TemporalConcept, LastEvent, Identity, Concept, RelationSet, RelationSetObject, RelationWithOutSubject, Relation, Source, Label, TemporalBound, TemporalExtent, GeographicalExtent} from '../interfaces/concept';
-import {isPreferredLabels} from './constants.typeguards';
+import {
+  ConceptAbstract,
+  RelatedConcept,
+  LabelledConcept,
+  GeographicalConcept,
+  TemporalConcept,
+  LastEvent,
+  Identity,
+  Concept,
+  RelationSet,
+  RelationWithOutSubject,
+  Relation,
+  Source,
+  Label,
+  TemporalBound,
+  TemporalExtent,
+  GeographicalExtent,
+  ResolvedIdentity
+} from '../interfaces/concept';
+import {isIdentityType, isLabelType, isPreferredLabels} from './constants.typeguards';
+import {isConceptHistoryEventType} from './concept-history.typeguards';
 
 export const isConceptAbstract = (thing: unknown): thing is ConceptAbstract =>
   (isPreferredLabels(thing))
@@ -36,7 +55,7 @@ export const isLastEvent = (thing: unknown): thing is LastEvent =>
   (typeof thing === 'object')
 	&& (thing != null)
 	&& ('type' in thing)
-	&& ((typeof thing.type === 'string' && ["set-status","create","update","edit","transfer-ownership","change-domain","delete","merge","replace","duplicate"].includes(thing.type)))
+	&& ((typeof thing.type === 'string' && isConceptHistoryEventType(thing.type)))
 	&& ((!('value' in thing)) || ('value' in thing && typeof thing.value === 'string'));
 
 export const isIdentity = (thing: unknown): thing is Identity =>
@@ -45,8 +64,18 @@ export const isIdentity = (thing: unknown): thing is Identity =>
 	&& ('id' in thing)
 	&& (typeof thing.id === 'string')
 	&& ('type' in thing)
-	&& ((typeof thing.type === 'string' && ["concepts","chronOntology","iDai.gazetteer","iDai.thesauri","olo","url","pleiades","geonames","skos","owl","rdfs","language","gnd","arachne"].includes(thing.type)))
+	&& ((typeof thing.type === 'string' && isIdentityType(thing.type)))
 	&& ((!('conceptId' in thing)) || ('conceptId' in thing && typeof thing.conceptId === 'string'));
+
+export const isResolvedIdentity = (thing: unknown): thing is ResolvedIdentity =>
+  (typeof thing === 'object')
+  && (thing != null)
+  && ('id' in thing)
+  && (typeof thing.id === 'string')
+  && ('type' in thing)
+  && ((typeof thing.type === 'string' && isIdentityType(thing.type)))
+  && ('conceptId' in thing && typeof thing.conceptId === 'string');
+
 
 export const isConcept = (thing: unknown): thing is Concept =>
   (isConceptAbstract(thing))
@@ -67,11 +96,7 @@ export const isRelationSet = (thing: unknown): thing is RelationSet =>
 	&& (isIdentity(thing.relation))
 	&& ('objects' in thing)
 	&& (Array.isArray(thing.objects))
-	&& (thing.objects.every(isRelationSetObject));
-
-export const isRelationSetObject = (thing: unknown): thing is RelationSetObject =>
-  (isIdentity(thing))
-	&& ((!('relationId' in thing)) || ('relationId' in thing && typeof thing.relationId === 'string'));
+	&& (thing.objects.every(isIdentity));
 
 export const isRelationWithOutSubject = (thing: unknown): thing is RelationWithOutSubject =>
   (typeof thing === 'object')
@@ -97,7 +122,7 @@ export const isLabel = (thing: unknown): thing is Label =>
   (typeof thing === 'object')
 	&& (thing != null)
 	&& ('type' in thing)
-	&& ((typeof thing.type === 'string' && ["title","description"].includes(thing.type)))
+	&& ((typeof thing.type === 'string' && isLabelType(thing.type)))
 	&& ('label' in thing)
 	&& (typeof thing.label === 'string')
 	&& ('language' in thing)

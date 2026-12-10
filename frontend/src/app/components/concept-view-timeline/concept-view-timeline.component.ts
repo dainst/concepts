@@ -25,8 +25,7 @@ export class ConceptViewTimeline extends ConceptViewComponent implements AfterVi
         .pipe(map(r => r.results))
   });
 
-  // TODO this is ugly. use the real id
-  protected selected = computed<string>(() => this.concept().id.id + '-' + this.concept().id.type);
+  protected selected = computed<string>(() => this.concept().id);
 
   ngAfterViewInit(): void {
     this.viewInitialized.set(true);

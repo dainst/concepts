@@ -246,7 +246,8 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
         'temporal_extends',
         'title',
         'description',
-        'sources'
+        'sources',
+        'identities'
       ],
       includeIds: true,
       includeDeleted: true

@@ -37,7 +37,7 @@ export interface ConceptSelector {
   includeIds?: boolean;
   includeDeleted?: boolean;
   identity?: Identity;
-  type?: IdentityType;
+  type?: IdentityType | IdentityType[];
 }
 
 export type ConceptQueryWithSettings =

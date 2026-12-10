@@ -48,10 +48,7 @@ export class ConceptViewEdit extends ConceptViewComponent {
   private readonly ms = inject(MessageService);
 
   readonly form = this.fb.group({
-    id: this.fb.group({
-      type: this.fb.control<IdentityType>('concepts'),
-      id: ['']
-    }),
+    id: [''],
     domain: ['default', Validators.required],
     title: this.fb.array<ReturnType<typeof EditLabel.value2Form>>([]),
     description: this.fb.array<ReturnType<typeof EditLabel.value2Form>>([]),
@@ -178,14 +175,14 @@ export class ConceptViewEdit extends ConceptViewComponent {
     if (saveResponse.new) {
       this.ms.add({
         type: 'successful-created',
-        params: [saveResponse.id.type, saveResponse.id.id]
+        params: [saveResponse.id]
       });
-      return this.router.navigate(['/concept', saveResponse.id.type, saveResponse.id.id]);
+      return this.router.navigate(['/concept', saveResponse.id]);
     }
 
     this.ms.add({
       type: 'successful-updated',
-      params: [saveResponse.id.type, saveResponse.id.id]
+      params: [saveResponse.id]
     });
     return true;
   }

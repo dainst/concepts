@@ -2,7 +2,7 @@
   <ngb-highlight [result]="r | title | async" [term]="t" />
 </ng-template>
 
-@if (value()?.id) {
+@if (value()) {
   <div (click)="deselect()" class="d-flex">
     <span class="text-truncate flex-grow-1"> {{ value() | title | async }} </span>
     <button type="button" class="btn btn-link btn-sm p-0 ms-auto">

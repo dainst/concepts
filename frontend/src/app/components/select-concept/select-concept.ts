@@ -17,7 +17,6 @@ import {BackendService} from '../../services/backend.service';
 import {ConceptSelector} from 'concepts-common/interfaces/search';
 import {TitleService} from '../../services/title.service';
 import {TitlePipe} from '../../pipes/title-pipe';
-import {stringifyId} from 'concepts-common/functions/concept-id';
 
 @Component({
   selector: 'select-concept',
@@ -35,12 +34,12 @@ import {stringifyId} from 'concepts-common/functions/concept-id';
 export class SelectConcept implements FormValueControl<ConceptId> {
   private bs = inject(BackendService);
   private ts = inject(TitleService);
-  value = model<ConceptId>({id: '', type: 'concepts'});
+  value = model<ConceptId>('');
   searchBase = input<ConceptSelector>({});
   protected searching = signal(false);
   protected selected = signal<ConceptId|null>(null);
   @ViewChild('input') input?: ElementRef<HTMLInputElement>;
-  private oldValue: ConceptId = {id: '', type: 'concepts'};
+  private oldValue: ConceptId = '';
 
   protected searchConcept: OperatorFunction<string, readonly ConceptId[]> = (text$: Observable<string>) =>
     text$.pipe(
@@ -64,15 +63,15 @@ export class SelectConcept implements FormValueControl<ConceptId> {
     );
 
   protected inputFormatter = (cId: ConceptId | undefined): string =>
-    (!cId || !cId.id || !cId.type) ? '' : stringifyId(cId);
+    !cId ? '' : cId;
 
   protected async select(event: NgbTypeaheadSelectItemEvent<ConceptId>): Promise<void> {
     this.selected.set(event.item);
   }
 
   protected deselect(): void {
-    this.oldValue = {...this.value()};
-    this.value.set({id: '', type: 'concepts'});
+    this.oldValue = this.value();
+    this.value.set('');
 
     setTimeout((): void => {
       this.input?.nativeElement.focus();

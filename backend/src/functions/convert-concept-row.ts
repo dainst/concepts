@@ -21,7 +21,8 @@ const convertRelationAgg = (cell: RelationsAgg[]): RelationSet[] => cell
         relationSets.push({
           objects: [{
             id: relation.object_id,
-            type: relation.object_type
+            type: relation.object_type,
+            conceptId: relation.
           }],
           relation: {
             id: relation.predicate_id,

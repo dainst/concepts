@@ -21,7 +21,7 @@ export class ConceptViewHistory extends ConceptViewComponent {
   protected readonly history =  rxResource({
     params: () => this.concept(),
     stream: ({params}) =>
-      this.bs.getHistory(params.id.type, params.id.id)
+      this.bs.getHistory(params.id)
         .pipe(map(h => typeof h === 'undefined' ? [] : h))
   });
 }

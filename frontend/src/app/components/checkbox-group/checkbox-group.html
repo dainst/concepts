@@ -9,7 +9,7 @@
           [disabled]="disabled()"
           (change)="toggle(option, $any($event.target).checked)"
         />
-        @if (isConceptId(option.label)) {
+        @if (option.isConceptId) {
           {{option.label | title | async}}
         } @else {
           {{option.label}}

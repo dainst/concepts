@@ -6,7 +6,6 @@ import {ConceptSelector, SearchResult} from 'concepts-common/interfaces/search';
 import {searchToHttpParams} from '../functions/query-params';
 import {ConceptHistory} from 'concepts-common/interfaces/concept-history';
 import {RetryConfig} from 'rxjs/internal/operators/retry';
-import {isConceptId} from 'concepts-common/functions/concept.typeguards';
 import {Status} from 'concepts-common/interfaces/default';
 import {Domain} from 'concepts-common/interfaces/domain';
 import {isDomain} from 'concepts-common/functions/domain.typeguards';
@@ -32,8 +31,8 @@ export class BackendService {
     }
   };
 
-  getConcept(type: string, id: string): Observable<Concept> {
-    return this.http.get<Concept>(this.api + `concept/${type}/${id}`)
+  getConcept(id: string): Observable<Concept> {
+    return this.http.get<Concept>(this.api + `concept/${id}`)
       .pipe(retry(BackendService.retryConfig));
   }
 
@@ -49,8 +48,8 @@ export class BackendService {
       .pipe(retry(BackendService.retryConfig));
   }
 
-  getHistory(type: string, id: string): Observable<ConceptHistory> {
-    return this.http.get<ConceptHistory>(this.api + `history/${type}/${id}`)
+  getHistory(id: string): Observable<ConceptHistory> {
+    return this.http.get<ConceptHistory>(this.api + `history/${id}`)
       .pipe(retry(BackendService.retryConfig));
   }
 
@@ -58,12 +57,11 @@ export class BackendService {
     return this.http.get<Status>(this.api);
   }
 
-  upcertConcept(concept: Concept): Observable<{new: boolean, id: ConceptId}> {
+  upcertConcept(concept: Concept): Observable<{new: boolean, id: string}> {
     return this.http.post<ConceptId>(this.api + `concept`, concept, {observe: 'response'})
       .pipe(map(res => {
         if (![200, 201].includes(res.status)) throw new Error(`Invalid response code: ${res.status}`);
-        const cId = res.body;
-        if (!isConceptId(cId)) throw new Error(`Invalid response: ${JSON.stringify(cId)}`);
+        const cId = res.body || '';
         return {
           new: res.status === 201,
           id: cId

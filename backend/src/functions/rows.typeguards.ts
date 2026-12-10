@@ -2,7 +2,7 @@
 
 import {ConceptRow, RelationsAgg, LabelsAgg, SourceAgg, GeographicalExtentsAgg, TemporalExtentsAgg} from '../interfaces/concept-row';
 import {isIdentity} from 'common/functions/concept.typeguards';
-import {isConceptType, isLabelType} from 'common/functions/constants.typeguards';
+import {isIdentityType, isLabelType} from 'common/functions/constants.typeguards';
 
 export const isConceptRow = (thing: unknown): thing is ConceptRow =>
   (typeof thing === 'object')
@@ -30,11 +30,11 @@ export const isRelationsAgg = (thing: unknown): thing is RelationsAgg =>
 	&& ('predicate_id' in thing)
 	&& (typeof thing.predicate_id === 'string')
 	&& ('predicate_type' in thing)
-	&& (isConceptType(thing.predicate_type))
+	&& (isIdentityType(thing.predicate_type))
 	&& ('object_id' in thing)
 	&& (typeof thing.object_id === 'string')
 	&& ('object_type' in thing)
-	&& (isConceptType(thing.object_type));
+	&& (isIdentityType(thing.object_type));
 
 export const isLabelsAgg = (thing: unknown): thing is LabelsAgg =>
   (typeof thing === 'object')

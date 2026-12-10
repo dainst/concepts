@@ -20,7 +20,7 @@ import {isGeographicalConcept, isRelatedConcept, isTemporalConcept} from 'concep
 import {UserService} from '../../services/user.service';
 import {isUser} from 'concepts-common/functions/user.typeguard';
 import {AppError} from '../../../classes/app-error';
-import {isConceptType} from 'concepts-common/functions/constants.typeguards';
+import {isIdentityType} from 'concepts-common/functions/constants.typeguards';
 
 const viewsMap: ViewMap<ConceptMenuEntry> = {
   tree: {
@@ -92,20 +92,15 @@ export class ConceptComponent {
 
   readonly concept = rxResource({
     params: () => this.params(),
-    stream: ({params}) => this.bs.getConcept(params.type, params.id)
+    stream: ({params}) => this.bs.getConcept(params)
   });
 
   private params: Signal<ConceptId> = toSignal(
     this.route.paramMap.pipe(
       map(params => {
         const id = params.get('id');
-        const type = params.get('type');
-
         if (!id) throw new Error('id missing');
-        if (!type) throw new Error('type missing');
-        if (!isConceptType(type)) throw new Error(`invalid type: ${type}`);
-
-        return {id, type};
+        return id;
       })
     ),
     {requireSync: true}

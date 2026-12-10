@@ -7,7 +7,7 @@ export const labelTypes = [
 
 export type LabelType = typeof labelTypes[number];
 
-export const conceptTypes = [
+export const idTypes = [
   'concepts',
   'chronOntology',
   'iDai.gazetteer',
@@ -27,7 +27,7 @@ export const conceptTypes = [
   'iso639_3'
 ] as const;
 
-export type IdentityType = typeof conceptTypes[number];
+export type IdentityType = typeof idTypes[number];
 
 export type ConceptId = string;
 
@@ -63,7 +63,13 @@ export interface LastEvent {
 export interface Identity {
   readonly id: string;
   readonly type: IdentityType;
-  readonly conceptId?: string;
+  readonly conceptId?: ConceptId;
+}
+
+export interface ResolvedIdentity {
+  readonly id: string;
+  readonly type: IdentityType;
+  readonly conceptId: ConceptId;
 }
 
 export interface Concept extends ConceptAbstract {
@@ -78,21 +84,17 @@ export interface Concept extends ConceptAbstract {
 }
 
 export interface RelationSet { // TODO better naming of properties, maybe remove this at all?
-  readonly relation: Identity;
-  readonly objects: RelationSetObject[];
-}
-
-export interface RelationSetObject extends Identity {
-  readonly relationId?: string;
+  readonly relation: ResolvedIdentity;
+  readonly objects: ResolvedIdentity[];
 }
 
 export interface RelationWithOutSubject {
-  readonly predicate: Identity;
-  readonly object: Identity;
+  readonly predicate: ResolvedIdentity;
+  readonly object: ResolvedIdentity;
 }
 
 export interface Relation extends RelationWithOutSubject {
-  readonly subject: Identity;
+  readonly subject: ResolvedIdentity;
 }
 
 export interface Source {
