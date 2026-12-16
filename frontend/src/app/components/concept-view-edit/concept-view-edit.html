@@ -8,22 +8,13 @@
       <div ngbAccordionCollapse>
         <div ngbAccordionBody>
           <fieldset class="row" [disabled]="true">
-            <div class="col-6">
-              <input
-                type="text"
-                class="form-control form-control-sm"
-                [formControl]="form.controls.id.controls.type"
-              />
-            </div>
-            <div class="col-6">
-              <input
-                type="text"
-                class="form-control form-control-sm"
-                [formControl]="form.controls.id.controls.id"
-                [disabled]="true"
-                placeholder="id"
-              />
-            </div>
+            <input
+              type="text"
+              class="form-control form-control-sm"
+              [formControl]="form.controls.id"
+              [disabled]="true"
+              placeholder="id"
+            />
           </fieldset>
           <fieldset class="row">
             <div class="col-12">
@@ -110,14 +101,14 @@
       <div ngbAccordionCollapse>
         <div ngbAccordionBody>
           <ng-template>
-            @for (ge of form.controls.geographicalExtend.controls; track ge) {
-              <app-edit-geographic-extend [form]="ge" (remove)="remove('geographicalExtend',$index)"  />
+            @for (ge of form.controls.geographicalExtent.controls; track ge) {
+              <app-edit-geographic-extent [form]="ge" (remove)="remove('geographicalExtent',$index)"  />
             }
           </ng-template>
           <div class="row">
             <div class="col"></div>
             <div class="col-auto">
-              <button type="button" class="btn btn-secondary btn-sm" (click)="add('geographicalExtend')">
+              <button type="button" class="btn btn-secondary btn-sm" (click)="add('geographicalExtent')">
                 <i class="bi bi-plus"></i>
               </button>
             </div>
@@ -133,14 +124,14 @@
       <div ngbAccordionCollapse>
         <div ngbAccordionBody>
           <ng-template>
-            @for (te of form.controls.temporalExtend.controls; track te) {
-              <app-edit-temporal-extend [form]="te" (remove)="remove('temporalExtend',$index)"  />
+            @for (te of form.controls.temporalExtent.controls; track te) {
+              <app-edit-temporal-extent [form]="te" (remove)="remove('temporalExtent',$index)"  />
             }
           </ng-template>
           <div class="row">
             <div class="col"></div>
             <div class="col-auto">
-              <button type="button" class="btn btn-secondary btn-sm" (click)="add('temporalExtend')">
+              <button type="button" class="btn btn-secondary btn-sm" (click)="add('temporalExtent')">
                 <i class="bi bi-plus"></i>
               </button>
             </div>

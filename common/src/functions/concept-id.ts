@@ -1,5 +1,7 @@
 // TODO x we will not need this?!
-export const stringifyId = (cid: string): string => cid;
+import {Identity} from '../interfaces/concept';
+
+export const stringifyId = (cid: Identity): string => `${cid.type}/${cid.id}`;
 
 export const findConceptIdInString = (input: string): [string | null, string] =>  {
   const value = input.trim();

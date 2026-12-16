@@ -1,18 +1,18 @@
 import {Component, input, output} from '@angular/core';
 import {FormControl, FormGroup, NonNullableFormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
-import {TemporalExtend} from 'concepts-common/interfaces/concept';
+import {TemporalExtent} from 'concepts-common/interfaces/concept';
 import {BootstrapFormValidationDirective} from '../../directives/bootstrap-form-validation';
 
 @Component({
-  selector: 'app-edit-temporal-extend',
+  selector: 'app-edit-temporal-extent',
   imports: [
     BootstrapFormValidationDirective,
     ReactiveFormsModule
   ],
-  templateUrl: './edit-temporal-extend.html',
-  styleUrl: './edit-temporal-extend.css'
+  templateUrl: './edit-temporal-extent.component.html',
+  styleUrl: './edit-temporal-extent.component.css'
 })
-export class EditTemporalExtend {
+export class EditTemporalExtent {
   readonly remove = output<void>();
   readonly form = input.required<
     FormGroup<{
@@ -29,7 +29,7 @@ export class EditTemporalExtend {
   >();
 
   // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
-  static value2Form = (fb: NonNullableFormBuilder, te: TemporalExtend|undefined = undefined) => {
+  static value2Form = (fb: NonNullableFormBuilder, te: TemporalExtent|undefined = undefined) => {
     return fb.group({
       startMin: [te?.start.min || 100],
       startMax: [te?.start.max || 100],
@@ -44,8 +44,8 @@ export class EditTemporalExtend {
   };
 
   static form2Value = (
-    te: ReturnType<ReturnType<typeof EditTemporalExtend.value2Form>['getRawValue']>
-  ): TemporalExtend =>
+    te: ReturnType<ReturnType<typeof EditTemporalExtent.value2Form>['getRawValue']>
+  ): TemporalExtent =>
     ({
       start: {
         precision: te.startPrecision,

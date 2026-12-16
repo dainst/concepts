@@ -1,15 +1,14 @@
 import {Component, input, model} from '@angular/core';
 import {FormValueControl} from '@angular/forms/signals';
-import {AsyncPipe, JsonPipe, NgTemplateOutlet} from '@angular/common';
+import {AsyncPipe, NgTemplateOutlet} from '@angular/common';
 import {CheckboxGroupOption} from '../../interfaces/checkbox-group';
-import {isConceptId} from 'concepts-common/functions/concept.typeguards';
 import {TitlePipe} from '../../pipes/title-pipe';
 
 
 @Component({
   selector: 'app-checkbox-group',
   standalone: true,
-  imports: [NgTemplateOutlet, JsonPipe, TitlePipe, AsyncPipe],
+  imports: [NgTemplateOutlet, TitlePipe, AsyncPipe],
   templateUrl: './checkbox-group.html'
 })
 export class CheckboxGroupComponent implements FormValueControl<string[]> {
@@ -162,6 +161,4 @@ export class CheckboxGroupComponent implements FormValueControl<string[]> {
 
     return result;
   }
-
-  protected readonly isConceptId = isConceptId;
 }

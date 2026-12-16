@@ -3,8 +3,8 @@ export const statisticVars = [
   'type',
   'lastEvent',
   'status',
-  'geographicExtend',
-  'temporalExtend',
+  'geographicExtent',
+  'temporalExtent',
   'label',
   'source'
 ] as const;

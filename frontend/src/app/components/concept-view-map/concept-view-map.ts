@@ -1,7 +1,7 @@
 import {AfterViewInit, Component, effect, signal} from '@angular/core';
 import {ConceptViewComponent} from '../concept-view';
 import * as L from 'leaflet';
-import {GeographicalExtend} from 'concepts-common/interfaces/concept';
+import {GeographicalExtent} from 'concepts-common/interfaces/concept';
 import {isGeoJsonObject} from '../../functions/geo-json.typeguards';
 import {isGeographicalConcept} from 'concepts-common/functions/concept.typeguards';
 
@@ -25,7 +25,7 @@ export class ConceptViewMap extends ConceptViewComponent implements AfterViewIni
       if (!isGeographicalConcept(concept)) {
         throw new Error('map view not possible for non-spatial concepts');
       }
-      concept.geographicalExtends
+      concept.geographicalExtents
         .forEach(ge => this.loadShape(ge));
       // TODO how to display a geographical concept without geometry
       this.centerMap();
@@ -54,7 +54,7 @@ export class ConceptViewMap extends ConceptViewComponent implements AfterViewIni
     });
   }
 
-  private loadShape(ge: GeographicalExtend): void {
+  private loadShape(ge: GeographicalExtent): void {
     const geometry = JSON.parse(ge.shape ?? ge.center);
     if (!isGeoJsonObject(geometry)) throw new Error(`Invalid GeoJSON: ${ge.shape ?? ge.center}`);
     const f = L.geoJSON(geometry, {

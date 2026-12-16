@@ -1,35 +1,31 @@
 import {Period, PeriodGroup, PeriodsMap, TimeLineData, Domain} from '../interfaces/timeline';
-import {Concept, ConceptId} from 'concepts-common/interfaces/concept';
+import {Concept, Identity} from 'concepts-common/interfaces/concept';
 
 export const prepareTimelineData = (concepts: Concept[]): TimeLineData => {
-  const getRelated = (concept: Concept, rId: string): ConceptId[] =>
+  const getRelated = (concept: Concept, rId: string): string[] =>
      (concept.relations ?? [])
-      .find(r => (r.relation.id === rId && r.relation.type === 'chronontology'))
-      ?.objects ?? [];
-  // TODO dont hardcode "chronontology"
+       .filter(r => r.predicate === rId)
+       .map(r => r.predicate);
 
   const first = <T>(array: T[]): T | undefined => {
     return array.length ? array[0] : undefined;
   };
 
-  const serializeId = (id: ConceptId): string =>
-    `${id.id}-${id.type}`; // TODO find a better way of serialization or use the id obj.
-
   const createPeriod = (concept: Concept, number: number): Period | undefined => {
-    if (!concept.temporalExtends?.length) return undefined;
-    let timespan = concept.temporalExtends[0]; // TODO what if there are more?
+    if (!concept.temporalExtents?.length) return undefined;
+    let timespan = concept.temporalExtents[0]; // TODO what if there are more?
     return {
-      id: serializeId(concept.id),
+      id: concept.id,
       conceptId: concept.id,
       number,
-      name: concept.title || `concept ${concept.id.type}/${concept.id.id}`,
+      name: concept.title || concept.id,
       from: (timespan.start.max - timespan.start.min) / 2 + timespan.start.min,
       earliestFrom: undefined, // timespan.start.min,
       to: (timespan.end.max - timespan.end.min) / 2 + timespan.end.min,
       latestTo: undefined, //  timespan.end.max,
-      successor: first(getRelated(concept, 'isFollowedBy').map(serializeId)), // TODO what if there are more?
-      parent: first(getRelated(concept, 'isPartOf').map(serializeId)), // TODO what if there are more?
-      children: getRelated(concept, 'hasPart').map(serializeId),
+      successor: first(getRelated(concept, 'isFollowedBy')), // TODO what if there are more?
+      parent: first(getRelated(concept, 'isPartOf')), // TODO what if there are more?
+      children: getRelated(concept, 'hasPart'),
       row: 1,
       colorGroup: 0,
       level: 0,

@@ -1,8 +1,6 @@
-import {ConceptId} from 'concepts-common/interfaces/concept';
-
 export interface Period {
   id: string;
-  conceptId: ConceptId;
+  conceptId: string;
   number: number;
   name: string;
   from: number;

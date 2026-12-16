@@ -1,4 +1,4 @@
-import {Concept, ConceptId} from 'concepts-common/interfaces/concept';
+import {Concept, Identity} from 'concepts-common/interfaces/concept';
 
 interface GeneratedNumbers {
   nr: number,
@@ -40,7 +40,7 @@ const generateNumbers = (nr: number): GeneratedNumbers => {
 };
 
 export function* dummyConceptGenerator(): Generator<Concept> {
-  const makeObj = (i: number): ConceptId => ({
+  const makeObj = (i: number): Identity => ({
     id: String(i),
     type: 'concepts'
   });
@@ -49,7 +49,7 @@ export function* dummyConceptGenerator(): Generator<Concept> {
   while (index++ < Infinity) {
     const numbers = generateNumbers(index);
     yield {
-      temporalExtends: [{
+      temporalExtents: [{
         start: {
           precision: 0,
           certainty: 0,
@@ -81,32 +81,14 @@ export function* dummyConceptGenerator(): Generator<Concept> {
         }
       ],
       relations: [
-        {
-          relation: {
-            id: 'hasPart',
-            type: 'chronontology'
-          },
-          objects: numbers.children.map(makeObj)
-        },
-        {
-          relation: {
-            id: 'isFollowedBy',
-            type: 'chronontology'
-          },
-          objects: numbers.successor ? [makeObj(numbers.successor)] : []
-        },
-        {
-          relation: {
-            id: 'isPartOf',
-            type: 'chronontology'
-          },
-          objects: numbers.parent ? [makeObj(numbers.parent)] : []
-        }
+        ...numbers.children
+          .map(nr => ({predicate: 'hasPart', object: String(nr)})),
+        ...(numbers.successor ? [numbers.successor] : [])
+          .map(nr => ({predicate: 'isFollowedBy', object: String(nr)})),
+        ...(numbers.parent ? [numbers.parent] : [])
+          .map(nr => ({predicate: 'isPartOf', object: String(nr)}))
       ],
-      id: {
-        id: String(index),
-        type: 'concepts'
-      }
+      id: String(index)
     };
   }
 }

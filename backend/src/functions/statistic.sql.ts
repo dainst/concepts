@@ -11,11 +11,11 @@ const statisticQueryParts: {[t in StatisticVar]: string} = {
   domain: 'domain_id',
   lastEvent: 'last_event::text',
   status: `case when last_event not in ('replace', 'delete') or last_event is null then 'published' else 'deleted' end`,
-  geographicExtend: `case when exists(
-      select 1 from geographical_extends where app_concepts.type = geographical_extends.concept_type and app_concepts.id = geographical_extends.concept_id
+  geographicExtent: `case when exists(
+      select 1 from geographical_extents where app_concepts.type = geographical_extends.concept_type and app_concepts.id = geographical_extends.concept_id
     ) then 'has_ge:yes' else 'has_ge:no' end`,
-  temporalExtend: `case when exists(
-      select 1 from temporal_extends where app_concepts.type = temporal_extends.concept_type and app_concepts.id = temporal_extends.concept_id
+  temporalExtent: `case when exists(
+      select 1 from temporal_extents where app_concepts.type = temporal_extends.concept_type and app_concepts.id = temporal_extends.concept_id
     ) then 'has_te:yes' else 'has_te:no' end`,
   source: `case when exists(
       select 1 from sources where app_concepts.type = sources.concept_type and app_concepts.id = sources.concept_id

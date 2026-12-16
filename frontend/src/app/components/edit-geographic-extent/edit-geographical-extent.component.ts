@@ -8,7 +8,7 @@ import {
   ReactiveFormsModule, ValidationErrors,
   Validators
 } from '@angular/forms';
-import {GeographicalExtend} from 'concepts-common/interfaces/concept';
+import {GeographicalExtent} from 'concepts-common/interfaces/concept';
 import {BootstrapFormValidationDirective} from '../../directives/bootstrap-form-validation';
 import {KeyValuePipe} from '@angular/common';
 import {NgbAlert, NgbCollapse, NgbTooltip} from '@ng-bootstrap/ng-bootstrap';
@@ -16,7 +16,7 @@ import {check, HintError} from '@placemarkio/check-geojson';
 
 
 @Component({
-  selector: 'app-edit-geographic-extend',
+  selector: 'app-edit-geographic-extent',
   imports: [
     BootstrapFormValidationDirective,
     FormsModule,
@@ -26,10 +26,10 @@ import {check, HintError} from '@placemarkio/check-geojson';
     NgbCollapse,
     NgbTooltip
   ],
-  templateUrl: './edit-geographical-extend.component.html',
-  styleUrl: './edit-geographical-extend.component.css'
+  templateUrl: './edit-geographical-extent.component.html',
+  styleUrl: './edit-geographical-extent.component.css'
 })
-export class EditGeographicalExtend {
+export class EditGeographicalExtent {
   readonly remove = output<void>();
   readonly form = input.required<
     FormGroup<{
@@ -62,8 +62,8 @@ export class EditGeographicalExtend {
   };
 
   // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
-  static value2Form = (fb: NonNullableFormBuilder, ge: GeographicalExtend|undefined = undefined) => {
-    const getCenterCoordinates = (ge: GeographicalExtend|undefined): [number, number] => {
+  static value2Form = (fb: NonNullableFormBuilder, ge: GeographicalExtent|undefined = undefined) => {
+    const getCenterCoordinates = (ge: GeographicalExtent|undefined): [number, number] => {
       if (!ge) return [0, 0];
       let geoJSON: ReturnType<typeof check>;
       try {
@@ -78,7 +78,7 @@ export class EditGeographicalExtend {
     return fb.group({
       centerLat: [center[0], [Validators.min(-90), Validators.max(90)]],
       centerLng: [center[1], [Validators.min(-180), Validators.max(180)]],
-      shape: [ge?.shape || '', EditGeographicalExtend.isValidGeoJSON('MultiPolygon')],
+      shape: [ge?.shape || '', EditGeographicalExtent.isValidGeoJSON('MultiPolygon')],
       certainty: [ge?.certainty || 100, [Validators.min(-0), Validators.max(100)]],
       precision: [ge?.precision || 100, [Validators.min(-0), Validators.max(100)]],
       id: [ge?.id ?? '']
@@ -86,8 +86,8 @@ export class EditGeographicalExtend {
   };
 
   static form2Value = (
-    ge: ReturnType<ReturnType<typeof EditGeographicalExtend.value2Form>['getRawValue']>
-  ): GeographicalExtend =>
+    ge: ReturnType<ReturnType<typeof EditGeographicalExtent.value2Form>['getRawValue']>
+  ): GeographicalExtent =>
       ({
         center: JSON.stringify({type: 'Point', coordinates: [Number(ge.centerLng), Number(ge.centerLat)]}),
         certainty: ge.certainty,

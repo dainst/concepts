@@ -1,12 +1,11 @@
 import {Service, inject, isDevMode} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {map, Observable, retry, timer} from 'rxjs';
-import {Concept, ConceptId} from 'concepts-common/interfaces/concept';
+import {Concept} from 'concepts-common/interfaces/concept';
 import {ConceptSelector, SearchResult} from 'concepts-common/interfaces/search';
 import {searchToHttpParams} from '../functions/query-params';
 import {ConceptHistory} from 'concepts-common/interfaces/concept-history';
 import {RetryConfig} from 'rxjs/internal/operators/retry';
-import {isConceptId} from 'concepts-common/functions/concept.typeguards';
 import {Status} from 'concepts-common/interfaces/default';
 import {Domain} from 'concepts-common/interfaces/domain';
 import {isDomain} from 'concepts-common/functions/domain.typeguards';
@@ -58,12 +57,12 @@ export class BackendService {
     return this.http.get<Status>(this.api);
   }
 
-  upcertConcept(concept: Concept): Observable<{new: boolean, id: ConceptId}> {
-    return this.http.post<ConceptId>(this.api + `concept`, concept, {observe: 'response'})
+  upcertConcept(concept: Concept): Observable<{new: boolean, id: string}> {
+    return this.http.post<string>(this.api + `concept`, concept, {observe: 'response'})
       .pipe(map(res => {
         if (![200, 201].includes(res.status)) throw new Error(`Invalid response code: ${res.status}`);
         const cId = res.body;
-        if (!isConceptId(cId)) throw new Error(`Invalid response: ${JSON.stringify(cId)}`);
+        if (!cId) throw new Error(`Invalid response: ${JSON.stringify(cId)}`);
         return {
           new: res.status === 201,
           id: cId
@@ -73,7 +72,7 @@ export class BackendService {
 
   getDomains(): Observable<Domain[]> {
     return this.http.get<Domain[]>(this.api + 'domains')
-      .pipe(map(list => list.filter(isDomain))); // TODO error out instead on wrong data
+      .pipe(map(list => list.filter(isDomain))); // TODO error out instead silently remove wrong data
   }
 
   getStatistic(var1: StatisticVar, var2: StatisticVar | null): Observable<Statistic> {

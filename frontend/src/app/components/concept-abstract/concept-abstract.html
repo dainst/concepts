@@ -10,9 +10,9 @@
       <strong>Achtung!</strong>
       Dieses Konzept wurde gegen
       @if (concept().lastEvent?.value; as replacementId) {
-        <a [routerLink]="`/concept/${concept().id.type}/${concept().lastEvent?.value}`">
-          #{{concept().id.type}}/{{concept().lastEvent?.value}}
-          ({{ {type: concept().id.type, id: replacementId} | title | async}})
+        <a [routerLink]="`/concept/${concept().lastEvent?.value}`">
+          #{{concept().lastEvent?.value}}
+          ({{ replacementId | title | async}})
         </a>
       } @else {
         unbekannt
@@ -30,15 +30,15 @@
     </ul>
   }
 
-  @if (concept().relations?.length) {
+  @if (relationsGrouped().length) {
     <h2>Relationen</h2>
-    @for(r of concept().relations; track r.relation.id) {
-      <h3>{{r.relation | title | async}}</h3>
+    @for(r of relationsGrouped(); track r[0]) {
+      <h3>{{r[0] | title | async}}</h3>
       <ul>
-        @for(target of r.objects; track target.id) {
+        @for(object of r[1]; track object) {
           <li>
-            <a href="concept/{{target.type}}/{{target.id}}">
-              {{target | title | async}}
+            <a href="concept/concepts/{{object}}">
+              {{object | title | async}}
             </a>
           </li>
         }

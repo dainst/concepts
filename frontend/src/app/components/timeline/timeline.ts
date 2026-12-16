@@ -368,7 +368,7 @@ export class Timeline implements AfterViewInit {
   };
 
   private showPeriod(_: MouseEvent, period: Period): void {
-    void this.router.navigate(['concept', period.conceptId.type, period.conceptId.id]);
+    void this.router.navigate(['concept', period.conceptId]);
   };
 
   private formatTickText(text: string | number): string {

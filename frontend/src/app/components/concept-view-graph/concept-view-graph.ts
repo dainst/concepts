@@ -21,9 +21,9 @@ import {
   GraphNode,
   GraphSettings
 } from '../../interfaces/graph';
-import {stringifyId, stringifyLinkId} from '../../functions/graph-data';
+import {stringifyLinkId} from '../../functions/graph-data';
 import {from, map, mergeMap, Observable, of, Subscription} from 'rxjs';
-import {Concept, ConceptId} from 'concepts-common/interfaces/concept';
+import {Concept, Identity} from 'concepts-common/interfaces/concept';
 import {isLabelledConcept} from 'concepts-common/functions/concept.typeguards';
 import {graphColorProfiles, graphExpansionProfiles} from './graph-profiles';
 import {FormBuilder, ReactiveFormsModule} from '@angular/forms';
@@ -180,7 +180,7 @@ export class ConceptViewGraph extends ConceptViewComponent implements AfterViewI
       .classed('nodes', true);
 
     const linkForce= d3.forceLink<GraphNode, GraphLink>()
-      .distance(d => Math.max(100, 20 + d.relation.id.length * 7));
+      .distance(d => Math.max(100, 20 + d.relation.length * 7));
     const simulation = d3.forceSimulation<GraphNode>([]);
     simulation
       .nodes([])
@@ -269,7 +269,7 @@ export class ConceptViewGraph extends ConceptViewComponent implements AfterViewI
 
     this.d3.nodesGroup
       .selectAll<SVGCircleElement, GraphNode>('g.node')
-      .data(nodes, stringifyId)
+      .data(nodes, node => node.id)
       .join(enter => {
         const g = enter
           .append('g')
@@ -316,7 +316,7 @@ export class ConceptViewGraph extends ConceptViewComponent implements AfterViewI
       .join(enter => {
         const g = enter
           .append('g')
-          .attr('class', d =>`link link-${d.relation.type}`);
+          .attr('class', d =>`link link-${d.relation}`);
 
         g.append('path')
           .attr('class', 'link-path')
@@ -330,7 +330,7 @@ export class ConceptViewGraph extends ConceptViewComponent implements AfterViewI
           .attr('href', d => `#link-path-${stringifyLinkId(d)}`)
           .attr('text-anchor', 'middle')
           .attr('startOffset', '50%')
-          .text(d => d.relation.id); // TODO label
+          .text(d => d.relation); // TODO label
 
         return g;
       });
@@ -346,7 +346,7 @@ export class ConceptViewGraph extends ConceptViewComponent implements AfterViewI
   }
 
   private getNodeData(node: GraphNode): Observable<[GraphNode, Concept]> {
-    const match = this.graph.nodes.get(stringifyId(node));
+    const match = this.graph.nodes.get(node.id);
     if (match) {
       if (isLabelledConcept(match.concept)) {
         return of([node, match.concept]);
@@ -354,9 +354,23 @@ export class ConceptViewGraph extends ConceptViewComponent implements AfterViewI
       }
     }
 
-    return this.bs.search({type: node.type, id: node.id, shards: ['title', 'relations']})
+    return this.bs.search({id: node.id, shards: ['title', 'relations']})
       .pipe(map(searchResult => [node, searchResult.results[0]]));
   }
+
+  private static getNodeTypeClasses = (identities: Identity[]): string =>
+    identities
+      .map(id => {
+        switch (id.type) {
+          case 'iDai.gazetteer': return 'gaz';
+          case 'chronOntology': return 'chron';
+          case 'iDai.thesauri': return 'thes';
+          default: return '';
+        }
+      })
+      .filter(s => !!s)
+      .map(s => `node-type-${s}`)
+      .join(' ');
 
   private applyConceptData(node: GraphNode, concept: Concept): void {
     if (!concept) return;
@@ -371,7 +385,7 @@ export class ConceptViewGraph extends ConceptViewComponent implements AfterViewI
     nodeElem.datum().concept = concept;
     nodeElem
       .attr('class', d => d.concept
-        ? `node node-type-${d.concept.id.type} node-domain-${d.concept.domain} node-${d.distance}`
+        ? `node ${ConceptViewGraph.getNodeTypeClasses(d.concept?.identities || [])} node-domain-${d.concept.domain} node-${d.distance}`
         : `node node-${d.distance}`);
     nodeElem
       .select('circle')
@@ -387,26 +401,24 @@ export class ConceptViewGraph extends ConceptViewComponent implements AfterViewI
     const newNodes: GraphNode[] =[];
 
     const getOrCreateGraphNode = (
-      conceptId: ConceptId,
+      conceptId: string,
       distance: number,
       concept: Concept | undefined = undefined,
-      relation: ConceptId | undefined = undefined
+      relation: string | undefined = undefined
     ): GraphNode | null => {
-      const sid = stringifyId(conceptId);
-
-      const node = this.graph.nodes.get(sid);
+      const node = this.graph.nodes.get(conceptId);
       if (node) return node;
 
       if (this.graph.nodes.size >= this.settings.maxNodes) return null;
-      const distanceOkay = !relation || (distance < (this.settings.expand[relation.id] ?? this.settings.expand.__default));
+      const distanceOkay = !relation || (distance < (this.settings.expand[relation] ?? this.settings.expand.__default));
       if (!distanceOkay) return null;
 
       const newNode: GraphNode = {
-        ...conceptId,
+        id: conceptId,
         distance,
         concept
       };
-      this.graph.nodes.set(sid, newNode);
+      this.graph.nodes.set(conceptId, newNode);
       newNodes.push(newNode);
       return newNode;
     };
@@ -415,15 +427,16 @@ export class ConceptViewGraph extends ConceptViewComponent implements AfterViewI
     if (!protagonist) return [];
 
     (concept.relations ?? [])
-      .flatMap(r => r.objects
-        .map(cid => getOrCreateGraphNode(cid, distance + 1, undefined, r.relation))
-        .filter(n => !!n)
-        .map((target: GraphNode): GraphLink => ({
-          source: protagonist,
-          relation: r.relation,
-          target
-        }))
-      )
+      .map(relation => ({
+        relation,
+        node: getOrCreateGraphNode(relation.object, distance + 1, undefined, relation.predicate)
+      }))
+      .filter(n => !!n.node)
+      .map((n): GraphLink => ({
+        source: protagonist,
+        relation: n.relation.predicate,
+        target: n.node!
+      }))
       .forEach(link => {
         this.graph.links.set(stringifyLinkId(link), link);
       });
@@ -482,8 +495,8 @@ export class ConceptViewGraph extends ConceptViewComponent implements AfterViewI
           return String(node.distance);
         case 'domain':
           return node.concept?.domain ?? '';
-        case 'type':
-          return node.type;
+        // case 'type': TODO x
+        //   return node.type;
       }
       return 'none';
     };

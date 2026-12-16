@@ -31,7 +31,7 @@
               @if (event.value) {
                 :
                 @if (event.event === 'replace') {
-                  <a [routerLink]="`/concept/${concept().id.type}/${event.value}`">{{event.value}}</a>
+                  <a [routerLink]="`/concept/${event.value}`">{{event.value}}</a>
                 } @else {
                 {{event.value}}
                 }

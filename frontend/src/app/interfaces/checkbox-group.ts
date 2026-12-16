@@ -1,7 +1,6 @@
-import {ConceptId} from 'concepts-common/interfaces/concept';
-
 export interface CheckboxGroupOption {
-  label: string | ConceptId;
+  label: string;
+  isConceptId?: boolean;
   value: string;
   children?: CheckboxGroupOption[];
 }

@@ -28,7 +28,7 @@ export class EditLabel implements OnInit {
   readonly ls = inject(LanguagesService);
   private readonly languages: Signal<Language[]> = toSignal(
     this.ls.languages$
-      .pipe(map(concepts => concepts.map(c => ({name: c.title || c.id.id, id: c.id.id})))),
+      .pipe(map(concepts => concepts.map(c => ({name: c.title || c.id, id: c.id})))),
     {
       initialValue: [
         {id: 'deu', name: 'German'},

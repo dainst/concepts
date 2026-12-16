@@ -4,7 +4,7 @@ import {rxResource, toSignal} from '@angular/core/rxjs-interop';
 import {map} from 'rxjs';
 import {BackendService} from '../../services/backend.service';
 import {JsonPipe, NgComponentOutlet} from '@angular/common';
-import {Concept, ConceptId} from 'concepts-common/interfaces/concept';
+import {Concept, Identity} from 'concepts-common/interfaces/concept';
 import {ConceptMenuEntry} from '../../interfaces/ui';
 import {ConceptMenu} from '../concept-menu/concept-menu';
 import {ConceptViewRaw} from '../concept-view-raw/concept-view-raw';
@@ -20,7 +20,7 @@ import {isGeographicalConcept, isRelatedConcept, isTemporalConcept} from 'concep
 import {UserService} from '../../services/user.service';
 import {isUser} from 'concepts-common/functions/user.typeguard';
 import {AppError} from '../../../classes/app-error';
-import {isConceptType} from 'concepts-common/functions/constants.typeguards';
+import {isIdentityType} from 'concepts-common/functions/constants.typeguards';
 
 const viewsMap: ViewMap<ConceptMenuEntry> = {
   tree: {
@@ -95,7 +95,7 @@ export class ConceptComponent {
     stream: ({params}) => this.bs.getConcept(params.type, params.id)
   });
 
-  private params: Signal<ConceptId> = toSignal(
+  private params: Signal<Identity> = toSignal(
     this.route.paramMap.pipe(
       map(params => {
         const id = params.get('id');
@@ -103,7 +103,7 @@ export class ConceptComponent {
 
         if (!id) throw new Error('id missing');
         if (!type) throw new Error('type missing');
-        if (!isConceptType(type)) throw new Error(`invalid type: ${type}`);
+        if (!isIdentityType(type)) throw new Error(`invalid type: ${type}`);
 
         return {id, type};
       })
