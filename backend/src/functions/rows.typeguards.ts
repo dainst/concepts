@@ -1,7 +1,9 @@
 // generated with script/creates-typeguards.ts
 
-import {ConceptRow, RelationsAgg, LabelsAgg, SourceAgg, GeographicalExtendsAgg, TemporalExtendsAgg} from '../interfaces/concept-row';
-import {isLabelType} from 'common/functions/constants.typeguards';
+import {Identity, IdentityType, LabelType, Relation} from 'common/interfaces/concept';
+import {ConceptRow, LabelsAgg, SourceAgg, GeographicalExtentsAgg, TemporalExtentsAgg} from '../interfaces/concept-row';
+import {isIdentityType, isLabelType} from 'common/functions/constants.typeguards';
+import {isIdentity, isRelation} from 'common/functions/concept.typeguards';
 
 export const isConceptRow = (thing: unknown): thing is ConceptRow =>
   (typeof thing === 'object')
@@ -9,7 +11,7 @@ export const isConceptRow = (thing: unknown): thing is ConceptRow =>
 	&& ('id' in thing)
 	&& (typeof thing.id === 'string')
 	&& ('type' in thing)
-	&& (typeof thing.type === 'string')
+	&& (isIdentityType(thing.type))
 	&& ('domain' in thing)
 	&& (typeof thing.domain === 'string')
 	&& ('last_event' in thing)
@@ -19,22 +21,11 @@ export const isConceptRow = (thing: unknown): thing is ConceptRow =>
 	&& ((!('title' in thing)) || ('title' in thing && (typeof thing.title === 'string') || (thing.title == null)))
 	&& ((!('description' in thing)) || ('description' in thing && (typeof thing.description === 'string') || (thing.description == null)))
 	&& ((!('labels' in thing)) || ('labels' in thing && (Array.isArray(thing.labels) && thing.labels.every(isLabelsAgg)) || (thing.labels == null)))
-	&& ((!('geographical_extends' in thing)) || ('geographical_extends' in thing && (Array.isArray(thing.geographical_extends) && thing.geographical_extends.every(isGeographicalExtendsAgg)) || (thing.geographical_extends == null)))
-	&& ((!('temporal_extends' in thing)) || ('temporal_extends' in thing && (Array.isArray(thing.temporal_extends) && thing.temporal_extends.every(isTemporalExtendsAgg)) || (thing.temporal_extends == null)))
-	&& ((!('relations' in thing)) || ('relations' in thing && (Array.isArray(thing.relations) && thing.relations.every(isRelationsAgg)) || (thing.relations == null)))
-	&& ((!('sources' in thing)) || ('sources' in thing && (Array.isArray(thing.sources) && thing.sources.every(isSourceAgg)) || (thing.sources == null)));
-
-export const isRelationsAgg = (thing: unknown): thing is RelationsAgg =>
-  (typeof thing === 'object')
-	&& (thing != null)
-	&& ('predicate_id' in thing)
-	&& (typeof thing.predicate_id === 'string')
-	&& ('predicate_type' in thing)
-	&& (typeof thing.predicate_type === 'string')
-	&& ('object_id' in thing)
-	&& (typeof thing.object_id === 'string')
-	&& ('object_type' in thing)
-	&& (typeof thing.object_type === 'string');
+	&& ((!('geographical_extents' in thing)) || ('geographical_extents' in thing && (Array.isArray(thing.geographical_extents) && thing.geographical_extents.every(isGeographicalExtentsAgg)) || (thing.geographical_extents == null)))
+	&& ((!('temporal_extents' in thing)) || ('temporal_extents' in thing && (Array.isArray(thing.temporal_extents) && thing.temporal_extents.every(isTemporalExtentsAgg)) || (thing.temporal_extents == null)))
+	&& ((!('relations' in thing)) || ('relations' in thing && (Array.isArray(thing.relations) && thing.relations.every(isRelation)) || (thing.relations == null)))
+	&& ((!('sources' in thing)) || ('sources' in thing && (Array.isArray(thing.sources) && thing.sources.every(isSourceAgg)) || (thing.sources == null)))
+	&& ((!('identities' in thing)) || ('identities' in thing && (Array.isArray(thing.identities) && thing.identities.every(isIdentity)) || (thing.identities == null)));
 
 export const isLabelsAgg = (thing: unknown): thing is LabelsAgg =>
   (typeof thing === 'object')
@@ -58,7 +49,7 @@ export const isSourceAgg = (thing: unknown): thing is SourceAgg =>
 	&& (typeof thing.reference === 'string')
 	&& ((!('id' in thing)) || ('id' in thing && typeof thing.id === 'string'));
 
-export const isGeographicalExtendsAgg = (thing: unknown): thing is GeographicalExtendsAgg =>
+export const isGeographicalExtentsAgg = (thing: unknown): thing is GeographicalExtentsAgg =>
   (typeof thing === 'object')
 	&& (thing != null)
 	&& ('center' in thing)
@@ -71,7 +62,7 @@ export const isGeographicalExtendsAgg = (thing: unknown): thing is GeographicalE
 	&& (typeof thing.precision === 'string')
 	&& ((!('id' in thing)) || ('id' in thing && typeof thing.id === 'string'));
 
-export const isTemporalExtendsAgg = (thing: unknown): thing is TemporalExtendsAgg =>
+export const isTemporalExtentsAgg = (thing: unknown): thing is TemporalExtentsAgg =>
   (typeof thing === 'object')
 	&& (thing != null)
 	&& ('start_min' in thing)

@@ -1,4 +1,4 @@
-import {Concept} from './concept';
+import {Concept, IdentityType} from './concept';
 import {Settings} from './settings';
 
 export interface SearchResult {
@@ -12,11 +12,12 @@ export interface SearchResult {
 export const searchShards = [
   'labels',
   'relations',
-  'geographical_extends',
-  'temporal_extends',
+  'geographical_extents',
+  'temporal_extents',
   'title',
   'description',
-  'sources'
+  'sources',
+  'identities'
 ] as const;
 
 export type SearchShard = typeof searchShards[number];
@@ -26,7 +27,7 @@ export interface ConceptSelector {
   quickConcept?: string;
   domain?: string | string[];
   id?: string;
-  type?: string | string[];
+  type?:  IdentityType | IdentityType[];
   limit?: number;
   offset?: number;
   shards?: SearchShard[];

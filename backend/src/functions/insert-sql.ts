@@ -2,10 +2,10 @@ import {uuidv7} from './uuid';
 import {
   Concept,
   ConceptId,
-  GeographicalExtend,
+  GeographicalExtent, Identity,
   Label,
   Relation, Source,
-  TemporalExtend
+  TemporalExtent
 } from 'common/interfaces/concept';
 import {ConceptHistoryEventType} from 'common/interfaces/concept-history';
 import {SqlCommand, SqlCommandWithId} from '../interfaces/sql';
@@ -18,8 +18,7 @@ export const insertSql = {
       ) values ($1, $2, $3)
       on conflict (id, type) do update set
         domain_id = EXCLUDED.domain_id`,
-      concept?.id?.id || uuidv7(),
-      concept?.id?.type || 'concepts',
+      concept?.id || uuidv7(),
       concept?.domain || 'default'
     ],
 
@@ -31,12 +30,11 @@ export const insertSql = {
       labels (
         id,
         concept_id,
-        concept_type,
         type,
         label,
         language,
         transliteration
-      ) values ($1, $2, $3, $4, $5, $6, $7)
+      ) values ($1, $2, $3, $4, $5, $6)
       on conflict (id, concept_id, concept_type) do update set
         type = EXCLUDED.type,
         label = EXCLUDED.label,
@@ -44,8 +42,7 @@ export const insertSql = {
         transliteration = EXCLUDED.transliteration
       `,
       label.id ?? uuidv7(),
-      conceptId.id,
-      conceptId.type,
+      conceptId,
       label.type,
       label.label,
       label.language,
@@ -60,11 +57,10 @@ export const insertSql = {
     comment: string | null = null
   ): SqlCommandWithId => [
     `insert into
-      concept_history (id, concept_id, concept_type, event, value, comment, user_email)
-    values ($1, $2, $3, $4, $5, $6, $7)`,
+      concept_history (id, concept_id, event, value, comment, user_email)
+    values ($1, $2, $3, $4, $5, $6)`,
     uuidv7(),
-    conceptId.id,
-    conceptId.type,
+    conceptId,
     eventType,
     value,
     comment,
@@ -82,14 +78,13 @@ export const insertSql = {
     JSON.stringify(concept)
   ],
 
-  geographicalExtend: (
+  geographicalExtent: (
     conceptId: ConceptId,
-    ge: GeographicalExtend
+    ge: GeographicalExtent
   ): SqlCommandWithId => [
     `insert into geographical_extends (
       id,
       concept_id,
-      concept_type,
       center,
       shape,
       certainty,
@@ -97,7 +92,6 @@ export const insertSql = {
     ) values (
       $1,
       $2,
-      $3,
       ST_GeomFromGeoJSON($4),
       ${!!ge.shape ? 'ST_GeomFromGeoJSON($5)' : '$5'},
       $6,
@@ -109,22 +103,20 @@ export const insertSql = {
       precision = EXCLUDED.precision
     `,
     ge.id ?? uuidv7(),
-    conceptId.id,
-    conceptId.type,
+    conceptId,
     ge.center,
     ge.shape || null,
     ge.certainty,
     ge.precision
   ],
 
-  temporalExtend: (
+  temporalExtent: (
     conceptId: ConceptId,
-    te: TemporalExtend
+    te: TemporalExtent
   ): SqlCommandWithId => [
     `insert into temporal_extends (
       id,
       concept_id,
-      concept_type,
       start_min,
       start_max,
       end_min,
@@ -134,8 +126,8 @@ export const insertSql = {
       start_certainty,
       end_certainty
     ) values (
-      $1,  $2,  $3,  $4,  $5, $6,  $7,  $8,  $9,  $10, $11
-    ) on conflict (id, concept_id, concept_type) do update set
+      $1,  $2,  $3,  $4,  $5, $6,  $7,  $8,  $9,  $10
+    ) on conflict (id, concept_id) do update set
       start_min = EXCLUDED.start_min,
       start_max = EXCLUDED.start_max,
       end_min = EXCLUDED.end_min,
@@ -146,8 +138,7 @@ export const insertSql = {
       end_certainty = EXCLUDED.end_certainty
     `,
     te.id ?? uuidv7(),
-    conceptId.id,
-    conceptId.type,
+    conceptId,
     te.start.min,
     te.start.max,
     te.start.precision,
@@ -199,10 +190,9 @@ export const insertSql = {
     id: string,
     conceptId: ConceptId
   ): SqlCommand => [
-    `insert into domain_roots (domain_id, concept_type, concept_id) values ($1, $2, $3) on conflict do nothing`, // TODO on conflict do something!
+    `insert into domain_roots (domain_id, concept_id) values ($1, $2) on conflict do nothing`, // TODO on conflict do something!
     id,
-    conceptId.type,
-    conceptId.id
+    conceptId
   ],
 
   source: (
@@ -210,13 +200,26 @@ export const insertSql = {
     source: Source
   ): SqlCommandWithId => [
       `insert into sources (
-        id, concept_id, concept_type, reference
+        id, concept_id, reference
       ) values (
-        $1,  $2,  $3,  $4
+        $1,  $2,  $3
       ) on conflict do nothing`,
       uuidv7(),
-      conceptId.id,
-      conceptId.type,
+      conceptId,
       source.reference
-    ]
+    ],
+
+  identity: (
+    conceptId: ConceptId,
+    identity: Identity
+  ): SqlCommand => [
+    `insert into identities (
+        id, type, concept_id
+      ) values (
+        $1,  $2,  $3
+      ) on conflict do nothing`, // TODO x on conflict ?!
+    conceptId,
+    identity.type,
+    identity.id
+  ]
 };

@@ -1,7 +1,6 @@
 import {ConceptQueryWithSettings, ConceptSelector, SearchShard} from 'common/interfaces/search';
 import {findConceptIdInString} from 'common/functions/concept-id';
 import {SqlCommand, SqlCommandParams} from '../interfaces/sql';
-import {NonEmptyArray} from 'common/types/essentials';
 
 export const joinSqlFragments = (glue: string, fragments: Array<SqlCommand>, braces: boolean = true): SqlCommand | null => {
   const commands: string[] = [];
@@ -46,7 +45,7 @@ export const buildWhere = (selector: ConceptSelector): SqlCommand => {
         case 'type':
           if (Array.isArray(selector.type))
             return [
-              joinSqlFragments('or', selector.type.map(type => [`app_concepts.type = ¿`, type]))
+              joinSqlFragments('or', selector.type.map(type => [`app_concepts.type = ¿`, type])) // TODO x this is wrong
             ];
           else
             return [[`app_concepts.type = ¿`, selector.type!]];
@@ -57,6 +56,8 @@ export const buildWhere = (selector: ConceptSelector): SqlCommand => {
             ];
           else
             return [[`app_concepts.domain_id = ¿`, selector.domain!]];
+        case 'identity':
+          return []; // TODO x implement
         case 'limit':
         case 'offset':
         default:
@@ -87,17 +88,17 @@ export const searchSql = (selector: ConceptQueryWithSettings): SqlCommand => {
     ...shards
   ];
   const shardJoinsMap: {[s in SearchShard]: SqlCommand} = {
-    geographical_extends: [`left join lateral (
+    geographical_extents: [`left join lateral (
         select
           json_agg(json_build_object(
-            'center', ${geoFn}(geographical_extends.center),
-            'shape', ${geoFn}(geographical_extends.shape),
+            'center', ${geoFn}(geographical_extents.center),
+            'shape', ${geoFn}(geographical_extents.shape),
             'certainty', certainty,
             'precision', precision
             ${includeIds}
-          )) as geographical_extends
-        from geographical_extends
-        where app_concepts.id = geographical_extends.concept_id and app_concepts.type = geographical_extends.concept_type
+          )) as geographical_extents
+        from geographical_extents
+        where app_concepts.concept_id = geographical_extents.concept_id
       ) on true`],
     labels: [`left join lateral (
         select
@@ -110,35 +111,34 @@ export const searchSql = (selector: ConceptQueryWithSettings): SqlCommand => {
             ${includeIds}
           )) as labels
         from labels
-        where app_concepts.id = labels.concept_id and app_concepts.type = labels.concept_type
+        where app_concepts.concept_id = labels.concept_id
       ) on true`],
     relations: [`left join lateral (
         select
           json_agg(json_build_object(
-            'predicate_id', app_expanded_relations.predicate_id,
-            'predicate_type', app_expanded_relations.predicate_type,
-            'object_id', app_expanded_relations.object_id,
-            'object_type', app_expanded_relations.object_type
+            'predicate', app_expanded_relations.predicate,
+            'object', app_expanded_relations.object
+            ${selector.includeIds ? ",'origin', app_expanded_relations.origin" : ''}
           )) as relations
         from app_expanded_relations
         where
-          (app_concepts.id = app_expanded_relations.subject_id and app_concepts.type = app_expanded_relations.subject_type)
+          (app_concepts.concept_id = app_expanded_relations.subject)
       ) on true`],
-    temporal_extends: [`left join lateral (
+    temporal_extents: [`left join lateral (
         select
           json_agg(json_build_object(
-            'start_min', temporal_extends.start_min,
-            'start_max', temporal_extends.start_max,
-            'end_min', temporal_extends.end_min,
-            'end_max', temporal_extends.end_max,
-            'start_precision', temporal_extends.start_precision,
-            'end_precision', temporal_extends.end_precision,
-            'start_certainty', temporal_extends.start_certainty,
-            'end_certainty', temporal_extends.end_certainty
+            'start_min', temporal_extents.start_min,
+            'start_max', temporal_extents.start_max,
+            'end_min', temporal_extents.end_min,
+            'end_max', temporal_extents.end_max,
+            'start_precision', temporal_extents.start_precision,
+            'end_precision', temporal_extents.end_precision,
+            'start_certainty', temporal_extents.start_certainty,
+            'end_certainty', temporal_extents.end_certainty
             ${includeIds}
-          )) as temporal_extends
-        from temporal_extends
-        where app_concepts.id = temporal_extends.concept_id and app_concepts.type = temporal_extends.concept_type
+          )) as temporal_extents
+        from temporal_extents
+        where app_concepts.concept_id = temporal_extents.concept_id
       ) on true`],
     title: [`left join lateral (
         select
@@ -149,7 +149,7 @@ export const searchSql = (selector: ConceptQueryWithSettings): SqlCommand => {
             else 0
           end as rank
         from labels
-        where concept_type = app_concepts.type and concept_id = app_concepts.id
+        where concept_id = app_concepts.concept_id
         and labels.type = 'title'
         order by rank desc
         limit 1
@@ -163,7 +163,7 @@ export const searchSql = (selector: ConceptQueryWithSettings): SqlCommand => {
             else 0
           end as rank
         from labels
-        where concept_type = app_concepts.type and concept_id = app_concepts.id
+        where concept_id = app_concepts.concept_id
         and labels.type = 'description'
         order by rank desc
         limit 1
@@ -177,7 +177,16 @@ export const searchSql = (selector: ConceptQueryWithSettings): SqlCommand => {
           )) as sources
         from sources
         where
-          (app_concepts.id = sources.concept_id and app_concepts.type = sources.concept_type)
+          (app_concepts.concept_id = sources.concept_id)
+      ) on true`
+    ],
+    identities: [
+      `left join lateral (
+        select
+          json_agg(json_build_object('type', type, 'id', id)) as identities
+        from app_expanded_identities
+        where
+          (app_concepts.concept_id = app_expanded_identities.concept_id)
       ) on true`
     ]
   };
@@ -212,10 +221,10 @@ export const searchCountSql = (selector: ConceptSelector): SqlCommand => {
       count(*) as count
     from (
       select
-        concept_id, concept_type from app_concepts
-        left join labels on app_concepts.id = labels.concept_id and app_concepts.type = labels.concept_type
+        app_concepts.id, app_concepts.type from app_concepts
+        left join labels on app_concepts.concept_id = labels.concept_id and app_concepts.type = labels.concept_type
       where ${where}
-      group by concept_id, concept_type
+      group by app_concepts.id, app_concepts.type
     )`;
   return preprocessSql(sql, params);
 };

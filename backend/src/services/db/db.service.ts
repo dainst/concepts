@@ -5,7 +5,7 @@ import {CacheService} from '../cache/cache.service';
 import {ApiError} from '../../classes/api-error';
 import {ConceptRow} from '../../interfaces/concept-row';
 import {convertConceptRow} from '../../functions/convert-concept-row';
-import {Concept, ConceptId} from 'common/interfaces/concept';
+import {Concept, ConceptId, IdentityType} from 'common/interfaces/concept';
 import {ConceptQueryWithSettings, ConceptSelector, SearchResult} from 'common/interfaces/search';
 import {ConceptHistory} from 'common/interfaces/concept-history';
 import {convertHistoryRow} from '../../functions/convert-history-row';
@@ -20,7 +20,6 @@ import {
   getItemId,
   relationsDiff
 } from '../../functions/concept';
-import {unpackRelationSets} from 'common/functions/relation-set';
 import {isConceptRow} from '../../functions/rows.typeguards';
 import {
   CachedObjectType,
@@ -47,6 +46,7 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
   };
   private lastRateLimitCall: number = 0;
   private defaultClient: PoolClient | undefined;
+  private lastQuery: SqlCommand = [''];
 
   constructor(
     private readonly cs: CacheService,
@@ -124,7 +124,10 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
     let cachedHash: string = '';
     if (cacheId != null) {
       const cached: CacheServiceResponse<typeof cacheId> = this.cs.get<typeof cacheId>(cacheId, sql + params?.join());
-      if (cached.result) return cached.result as unknown as QueryResult<T>;
+      if (cached.result) {
+        this.lastQuery = ['cache', cacheId, sql, ...params];
+        return cached.result as unknown as QueryResult<T>;
+      }
       cachedHash = cached.hash;
     }
 
@@ -137,11 +140,12 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
 
     let res: QueryResult<T>;
     try {
+      this.lastQuery = [sql, ...params];
       res = await this.pool.query<T>(sql, params);
     } catch (e) {
       console.log(sql);
       // console.log(params);
-      throw e;
+      throw new ApiError('unpredicted-internal-server-error', [sql, ...params.map(String)]); // TODO error type fpr sql error
     }
 
     if (cacheId != null) {
@@ -232,7 +236,7 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
     return res.rows[0].count;
   }
 
-  async getConcept(type: string, id: string, requester: User|null = null): Promise<Concept | null> {
+  async getConcept(type: IdentityType, id: string, requester: User|null = null): Promise<Concept | null> {
     const conceptRows = await this.queryConcepts({
       ...this.ss.get(),
       ...{preferredLanguage: requester ? requester.preferredLanguage : this.ss.get().preferredLanguage},
@@ -243,11 +247,12 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
       shards: [
         'labels',
         'relations',
-        'geographical_extends',
-        'temporal_extends',
+        'geographical_extents',
+        'temporal_extents',
         'title',
         'description',
-        'sources'
+        'sources',
+        'identities'
       ],
       includeIds: true,
       includeDeleted: true
@@ -314,12 +319,12 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
           ...conceptItemDiff('labels', currentVersion, concept)
             .map(getItemId)
             .map(deleteSql.label),
-          ...conceptItemDiff('geographicalExtends', currentVersion, concept)
+          ...conceptItemDiff('geographicalExtents', currentVersion, concept)
             .map(getItemId)
-            .map(deleteSql.geographicalExtend),
-          ...conceptItemDiff('temporalExtends', currentVersion, concept)
+            .map(deleteSql.geographicalExtent),
+          ...conceptItemDiff('temporalExtents', currentVersion, concept)
             .map(getItemId)
-            .map(deleteSql.temporalExtend),
+            .map(deleteSql.temporalExtent),
           ...relationsDiff(currentVersion, concept).map(deleteSql.relation),
           ...conceptItemDiff('sources', currentVersion, concept)
             .map(getItemId)
@@ -351,13 +356,13 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
       ...(concept.labels ?? []).map(label =>
         insertSql.label(concept.id, label)
       ),
-      ...(concept.temporalExtends ?? []).map(te =>
-        insertSql.temporalExtend(concept.id, te)
+      ...(concept.temporalExtents ?? []).map(te =>
+        insertSql.temporalExtent(concept.id, te)
       ),
-      ...(concept.geographicalExtends ?? []).map(ge =>
-        insertSql.geographicalExtend(concept.id, ge)
+      ...(concept.geographicalExtents ?? []).map(ge =>
+        insertSql.geographicalExtent(concept.id, ge)
       ),
-      ...unpackRelationSets(concept.id, concept.relations ?? []).map(r =>
+      ...(concept.relations ?? []).map(r =>
         insertSql.relation(concept.id, r)
       ),
       ...(concept.sources ?? []).map(s =>

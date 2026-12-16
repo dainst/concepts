@@ -19,3 +19,5 @@ export const isUser = (thing: unknown): thing is User =>
 	&& ('roles' in thing)
 	&& (Array.isArray(thing.roles))
 	&& (thing.roles.every(e => typeof e === 'string'))
+	&& ('preferredLanguage' in thing)
+	&& (typeof thing.preferredLanguage === 'string')

@@ -1,3 +1,13 @@
+GET http://localhost:3000/concept/concepts/56d6e147-78ef-5c2e-b456-5fd857947206
+
+
+###
+GET http://localhost:3000/concept/geonames/g001
+
+
+
+
+
 ###
 GET http://localhost:3000/search
 

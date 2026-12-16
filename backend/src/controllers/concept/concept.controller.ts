@@ -7,6 +7,7 @@ import {ExpressAdapter} from '@nestjs/platform-express';
 import {AuthGuard} from '../../guards/auth.guard';
 import {User} from 'common/interfaces/user';
 import {UserDecorator} from '../../decorators/user.decorator';
+import {isIdentityType} from 'common/functions/constants.typeguards';
 
 @Controller('concept')
 export class ConceptController {
@@ -22,6 +23,7 @@ export class ConceptController {
     @Param('id') id: string,
     @UserDecorator() user: User | null
   ): Promise<Concept> {
+    if (!isIdentityType(type)) throw new ApiError('invalid-data', ['identity-type', type]);
     const c = await this.db.getConcept(type, id, user);
     if (!c) throw new ApiError('not-found', ['concept', type, id]);
     return c;

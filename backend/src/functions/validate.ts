@@ -1,4 +1,4 @@
-import {Concept, GeographicalExtend, Label} from 'common/interfaces/concept';
+import {Concept, GeographicalExtent, Label} from 'common/interfaces/concept';
 import {getIssues} from '@placemarkio/check-geojson';
 
 const checkMax = (max: number) => (value: number): string | null =>
@@ -28,7 +28,7 @@ const checkPoint = (name: string, pointStr: string): string[] => {
 const checkLength = (length: number) => (value: string): string | null =>
     value.length !== length ? `must be ${length} characters long` : null;
 
-export const validateGeographicalExtends = (ge: GeographicalExtend): string[] => [
+export const validateGeographicalExtents = (ge: GeographicalExtent): string[] => [
   ...checkPoint('center', ge.center),
   ...check('certainty', ge.certainty, [
     checkInt,
@@ -50,6 +50,6 @@ export const validateLabel = (label: Label): string[] => [
 ];
 
 export const validateConcept = (c: Concept): string[] => [
-  ...(c.geographicalExtends || []).flatMap(validateGeographicalExtends),
+  ...(c.geographicalExtents || []).flatMap(validateGeographicalExtents),
   ...(c.labels || []).flatMap(validateLabel)
 ];
