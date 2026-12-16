@@ -80,6 +80,7 @@ export const searchSql = (selector: ConceptQueryWithSettings): SqlCommand => {
   const shards = autoCompleteShards(selector);
   const includeIds = selector.includeIds ? `, 'id', id` : '';
   const select= [
+    'app_concepts.concept_id as concept_id',
     'app_concepts.id as id',
     'app_concepts.type as type',
     'app_concepts.domain_id as domain',

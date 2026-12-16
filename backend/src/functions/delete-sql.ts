@@ -1,5 +1,5 @@
 import {SqlCommand} from '../interfaces/sql';
-import {Identity, Relation} from 'common/interfaces/concept';
+import {Identity, RelationOrigin} from 'common/interfaces/concept';
 
 export const deleteSql = {
   label: (labelId: string): SqlCommand =>
@@ -8,7 +8,7 @@ export const deleteSql = {
     [`delete from geographical_extents where id = $1`, geId],
   temporalExtent: (geId: string): SqlCommand =>
     [`delete from temporal_extents where id = $1`, geId],
-  relation: (r: Relation): SqlCommand => [
+  relation: (r: RelationOrigin): SqlCommand => [
     `delete from relations where
       subject_type = $1 and subject_id = $2 and
       predicate_type = $3 and predicate_id = $4 and

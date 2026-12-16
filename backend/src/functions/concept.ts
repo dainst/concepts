@@ -1,5 +1,5 @@
-import {Concept, Relation} from 'common/interfaces/concept';
-import {unpackRelationSets} from 'common/functions/relation-set';
+import {Concept, Relation, RelationOrigin} from 'common/interfaces/concept';
+import {ApiError} from '../classes/api-error';
 
 type ConceptItem = {
   [K in keyof Concept]-?: NonNullable<Concept[K]> extends readonly unknown[] ? K : never
@@ -10,7 +10,7 @@ type ConceptItemType<K extends ConceptItem> = NonNullable<Concept[K]>[number];
 export const getItemId = (thing: object): string =>
   ('id' in thing) ? String(thing.id) : '';
 
-export const compareRelations = (r1: Relation, r2: Relation): boolean =>
+export const compareRelationOrigins = (r1: RelationOrigin, r2: RelationOrigin): boolean =>
   r1.subject.type === r2.subject.type
   && r1.subject.id === r2.subject.id
   && r1.predicate.type === r2.predicate.type
@@ -25,9 +25,17 @@ export const conceptItemDiff = <T extends ConceptItem>(type: T, c1: Concept, c2:
     .filter(itemInC1 => !itemList2.find(itemInC2 => getItemId(itemInC1) === getItemId(itemInC2)));
 };
 
-export const relationsDiff = (c1: Concept, c2: Concept): Relation[] => {
-  const itemList1= unpackRelationSets(c1.id, c1.relations || []);
-  const itemList2= unpackRelationSets(c2.id, c2.relations || []);
+export const unpackRelations = (c: Concept): RelationOrigin[] => {
+  const relations = c.relations;
+  if (typeof relations === "undefined") throw new ApiError('invalid-data', [c.id, 'relations']);
+  if (relations.filter(r => !r.origin).length) throw new ApiError('invalid-data', [c.id, 'relations']);
+  return relations
+    .flatMap(r => r.origin || []);
+}
+
+export const relationsDiff = (c1: Concept, c2: Concept): RelationOrigin[] => {
+  const itemList1= unpackRelations(c1);
+  const itemList2= unpackRelations(c2);
   return itemList1
-    .filter(itemInC1 => !itemList2.find(itemInC2 => compareRelations(itemInC1, itemInC2)));
+    .filter(itemInC1 => !itemList2.find(itemInC2 => compareRelationOrigins(itemInC1, itemInC2)));
 };

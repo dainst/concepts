@@ -53,10 +53,7 @@ const convertTemporalExtent = (cell: TemporalExtentsAgg): TemporalExtent => ({
 // TODO remove includeLabels as a parameter and treat title as proper shard
 export const convertConceptRow  = (row: ConceptRow): Concept => {
   // TODO check for isConceptRow
-  const id = {
-    id: row.id,
-    type: row.type
-  };
+  const id = row.concept_id;
 
   const lastEvent: LastEvent|undefined = isConceptHistoryEventType(row.last_event) ? {type: row.last_event} : undefined;
   if (lastEvent && row.last_event_value && typeof row.last_event_value === 'string') {

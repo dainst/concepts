@@ -1,8 +1,6 @@
-import {ConceptId} from './concept';
-
 export interface Domain {
   readonly id: string;
-  readonly root: ConceptId | null;
+  readonly root: string | null;
   readonly warning?: true;
   readonly subDomains?: Domain[];
 }

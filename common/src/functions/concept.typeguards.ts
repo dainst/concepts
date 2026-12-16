@@ -1,34 +1,12 @@
 // generated with script/creates-typeguards.ts
 
-import {
-  ConceptId,
-  ConceptAbstract,
-  RelatedConcept,
-  LabelledConcept,
-  GeographicalConcept,
-  TemporalConcept,
-  LastEvent,
-  Concept,
-  Relation,
-  Source,
-  Label,
-  TemporalBound,
-  Identity, TemporalExtent, GeographicalExtent, RelationOrigin
-} from '../interfaces/concept';
-import {isIdentityType, isPreferredLabels} from './constants.typeguards';
-
-export const isConceptId = (thing: unknown): thing is ConceptId =>
-  (typeof thing === 'object')
-	&& (thing != null)
-	&& ('id' in thing)
-	&& (typeof thing.id === 'string')
-	&& ('type' in thing)
-	&& (isIdentityType(thing.type));
+import {ConceptAbstract, RelatedConcept, LabelledConcept, GeographicalConcept, TemporalConcept, LastEvent, Identity, Concept, Relation, RelationOrigin, Source, Label, TemporalBound, TemporalExtent, GeographicalExtent} from '../interfaces/concept';
+import {isPreferredLabels} from './constants.typeguards';
 
 export const isConceptAbstract = (thing: unknown): thing is ConceptAbstract =>
   (isPreferredLabels(thing))
 	&& ('id' in thing)
-	&& (isConceptId(thing.id));
+	&& (typeof thing.id === 'string');
 
 export const isRelatedConcept = (thing: unknown): thing is RelatedConcept =>
   (isConceptAbstract(thing))
@@ -69,23 +47,13 @@ export const isIdentity = (thing: unknown): thing is Identity =>
 	&& ('type' in thing)
 	&& ((typeof thing.type === 'string' && ["concepts","chronOntology","iDai.gazetteer","iDai.thesauri","olo","url","pleiades","geonames","skos","owl","rdfs","language","gnd","arachne","iso639_1","iso639_2","iso639_3"].includes(thing.type)));
 
-// TODO x needed?
-// export const isResolvedIdentity = (thing: unknown): thing is ResolvedIdentity =>
-//   (typeof thing === 'object')
-// 	&& (thing != null)
-// 	&& ('id' in thing)
-// 	&& (typeof thing.id === 'string')
-// 	&& ('type' in thing)
-// 	&& ((typeof thing.type === 'string' && ["concepts","chronOntology","iDai.gazetteer","iDai.thesauri","olo","url","pleiades","geonames","skos","owl","rdfs","language","gnd","arachne","iso639_1","iso639_2","iso639_3"].includes(thing.type)))
-// 	&& ('conceptId' in thing)
-// 	&& (isConceptId(thing.conceptId));
-
 export const isConcept = (thing: unknown): thing is Concept =>
   (isConceptAbstract(thing))
 	&& ('domain' in thing)
 	&& (typeof thing.domain === 'string')
-	&& ((!('temporalExtends' in thing)) || ('temporalExtends' in thing && Array.isArray(thing.temporalExtends) && thing.temporalExtends.every(isTemporalExtent)))
-	&& ((!('geographicalExtends' in thing)) || ('geographicalExtends' in thing && Array.isArray(thing.geographicalExtends) && thing.geographicalExtends.every(isGeographicalExtent)))
+	&& ((!('identities' in thing)) || ('identities' in thing && Array.isArray(thing.identities) && thing.identities.every(isIdentity)))
+	&& ((!('temporalExtents' in thing)) || ('temporalExtents' in thing && Array.isArray(thing.temporalExtents) && thing.temporalExtents.every(isTemporalExtent)))
+	&& ((!('geographicalExtents' in thing)) || ('geographicalExtents' in thing && Array.isArray(thing.geographicalExtents) && thing.geographicalExtents.every(isGeographicalExtent)))
 	&& ((!('labels' in thing)) || ('labels' in thing && Array.isArray(thing.labels) && thing.labels.every(isLabel)))
 	&& ((!('relations' in thing)) || ('relations' in thing && Array.isArray(thing.relations) && thing.relations.every(isRelation)))
 	&& ((!('lastEvent' in thing)) || ('lastEvent' in thing && isLastEvent(thing.lastEvent)))

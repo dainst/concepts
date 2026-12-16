@@ -29,17 +29,12 @@ export const idTypes = [
 
 export type IdentityType = typeof idTypes[number];
 
-export interface ConceptId {
-  readonly id: string;
-  readonly type: IdentityType;
-}
-
 export type PreferredLabels = {
   readonly [type in LabelType]?: string;
 };
 
 export interface ConceptAbstract extends PreferredLabels {
-  readonly id: ConceptId;
+  readonly id: string;
 }
 
 export interface RelatedConcept extends ConceptAbstract {
@@ -66,12 +61,6 @@ export interface LastEvent {
 export interface Identity {
   readonly id: string;
   readonly type: IdentityType;
-}
-
-export interface ResolvedIdentity {
-  readonly id: string;
-  readonly type: IdentityType;
-  readonly conceptId: ConceptId;
 }
 
 export interface Concept extends ConceptAbstract {

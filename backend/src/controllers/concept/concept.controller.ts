@@ -1,5 +1,5 @@
 import {Body, Controller, Get, Param, Post, Res, UnauthorizedException, UseGuards} from '@nestjs/common';
-import {Concept, ConceptId} from 'common/interfaces/concept';
+import {Concept} from 'common/interfaces/concept';
 import {DbService} from '../../services/db/db.service';
 import {ApiError} from '../../classes/api-error';
 import {HttpAdapterHost} from '@nestjs/core';
@@ -24,7 +24,7 @@ export class ConceptController {
     @UserDecorator() user: User | null
   ): Promise<Concept> {
     if (!isIdentityType(type)) throw new ApiError('invalid-data', ['identity-type', type]);
-    const c = await this.db.getConcept(type, id, user);
+    const c = await this.db.getConcept(id, type, user);
     if (!c) throw new ApiError('not-found', ['concept', type, id]);
     return c;
   }
@@ -35,11 +35,11 @@ export class ConceptController {
     @Body() concept: Concept, // TODO it might contain a incomplete concept (no id)
     @Res({passthrough: true}) res: Response,
     @UserDecorator() user: User | null
-  ): Promise<ConceptId> {
+  ): Promise<string> {
     if (!user) throw new UnauthorizedException();
     const upcertedConceptId = await this.db.upcertConcept(concept, user);
-    const updated = (upcertedConceptId.id === concept.id.id) && (upcertedConceptId.type === concept.id.type);
+    const updated = (upcertedConceptId.id === concept.id);
     this.httpAdapterHost.httpAdapter.status(res, updated ? 200 : 201);
-    return upcertedConceptId;   // TODO: make it return the whole object
+    return upcertedConceptId.id;   // TODO: make it return the whole object
   }
 }

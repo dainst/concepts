@@ -2,8 +2,8 @@
 
 import {Identity, IdentityType, LabelType, Relation} from 'common/interfaces/concept';
 import {ConceptRow, LabelsAgg, SourceAgg, GeographicalExtentsAgg, TemporalExtentsAgg} from '../interfaces/concept-row';
-import {isIdentityType, isLabelType} from 'common/functions/constants.typeguards';
 import {isIdentity, isRelation} from 'common/functions/concept.typeguards';
+import {isIdentityType, isLabelType} from 'common/functions/constants.typeguards';
 
 export const isConceptRow = (thing: unknown): thing is ConceptRow =>
   (typeof thing === 'object')

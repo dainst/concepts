@@ -2,6 +2,7 @@ import {Identity, IdentityType, LabelType, Relation} from 'common/interfaces/con
 
 
 export interface ConceptRow {
+  readonly concept_id: string;
   readonly id: string;
   readonly type: IdentityType;
   readonly domain: string;
