@@ -1,0 +1,32 @@
+.relation-origin {
+  margin-left: -12px;
+  margin-right: -12px;
+  display: flex;
+}
+
+.identity.subject,
+.identity.object,
+.identity.predicate .box {
+  border: 1px solid black;
+  height: 2em;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.identity.predicate {
+  position: relative;
+}
+
+.arrow-container {
+  position: absolute;
+}
+
+.predicate .box {
+  /*position: relative;*/
+  border-radius: 50px;
+  /*margin-right: 10em;*/
+  /*margin-left: 10em;*/
+  /*width: calc(33.33333333% - 20em);*/
+  background: white;
+  z-index: 2
+}

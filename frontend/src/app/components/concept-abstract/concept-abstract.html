@@ -47,14 +47,29 @@
 
   @if (relationsGrouped().length) {
     <h2>Relationen</h2>
-    @for(r of relationsGrouped(); track r[0]) {
-      <h3>{{r[0] | title | async}}</h3>
+
+    <ng-template #tip let-origins="origins">
+
+    </ng-template>
+
+    @for(r of relationsGrouped(); track r.relationId) {
+      <h3>{{r.relationId | title | async}}</h3>
       <ul>
-        @for(object of r[1]; track object) {
+        @for(relation of r.relations; track $index) {
           <li>
-            <a href="concept/concepts/{{object}}">
-              {{object | title | async}}
+            <a href="concept/concepts/{{relation.object}}">
+              {{relation.object | title | async}}
             </a>
+            @if (relation.origin?.length; as length) {
+              <span class="badge text-bg-secondary" (click)="openDetails($index)">{{length}}</span>
+            }
+            @if ()
+            <div>
+              <div>Diese Relation wird durch {{origins.length}} Aussagen belegt:</div>
+              @for (origin of origins; track origin) {
+                <relation-details [relationOrigin]="origin" />
+              }
+            </div>
           </li>
         }
       </ul>
