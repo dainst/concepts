@@ -9,7 +9,7 @@ export abstract class ConceptViewComponent {
     Object.entries(
       (this.concept().relations || [])
         .reduce((agg: {[p: string]: string[]}, r) => {
-          if (r.predicate in agg) agg[r.predicate] = [];
+          if (!(r.predicate in agg)) agg[r.predicate] = [];
           agg[r.predicate].push(r.object);
           return agg;
         }, {})

@@ -21,7 +21,7 @@ export const joinSqlFragments = (glue: string, fragments: Array<SqlCommand>, bra
 export const existsCond = (agg: string, where: SqlCommand): SqlCommand => {
   const [head, ...rest] = where;
   return [
-    `exists (select 1 from ${agg} where ${head} and app_concepts.id = ${agg}.concept_id and app_concepts.type = ${agg}.concept_type)`,
+    `exists (select 1 from ${agg} where ${head} and app_concepts.id = ${agg}.concept_id)`,
     ...rest
   ];
 };
@@ -223,7 +223,7 @@ export const searchCountSql = (selector: ConceptSelector): SqlCommand => {
     from (
       select
         app_concepts.id, app_concepts.type from app_concepts
-        left join labels on app_concepts.concept_id = labels.concept_id and app_concepts.type = labels.concept_type
+        left join labels on app_concepts.concept_id = labels.concept_id
       where ${where}
       group by app_concepts.id, app_concepts.type
     )`;

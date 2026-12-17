@@ -13,10 +13,6 @@ export class MessagesRack {
   protected focussedMsg: number = -1;
 
   focus(index: number): void {
-    if (this.focussedMsg === index) {
-      this.focussedMsg = -1;
-      return;
-    }
     this.focussedMsg = index;
   }
 }

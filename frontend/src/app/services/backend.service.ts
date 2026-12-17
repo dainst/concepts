@@ -48,8 +48,8 @@ export class BackendService {
       .pipe(retry(BackendService.retryConfig));
   }
 
-  getHistory(type: string, id: string): Observable<ConceptHistory> {
-    return this.http.get<ConceptHistory>(this.api + `history/${type}/${id}`)
+  getHistory(id: string): Observable<ConceptHistory> {
+    return this.http.get<ConceptHistory>(this.api + `history/${id}`)
       .pipe(retry(BackendService.retryConfig));
   }
 

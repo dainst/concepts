@@ -143,9 +143,13 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
       this.lastQuery = [sql, ...params];
       res = await this.pool.query<T>(sql, params);
     } catch (e) {
-      console.log(sql);
-      // console.log(params);
-      throw new ApiError('unpredicted-internal-server-error', [sql, ...params.map(String)]); // TODO error type fpr sql error
+      let msg: string = 'unknwon';
+      if (e instanceof DatabaseError) {
+        msg = e.message;// TODO fetch more information
+      } else if (e instanceof Error) {
+        msg = e.message;
+      }
+      throw new ApiError('unpredicted-internal-server-error', [msg, sql, ...params.map(String)]); // TODO error type fpr sql error
     }
 
     if (cacheId != null) {
@@ -281,9 +285,9 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
     };
   }
 
-  async getConceptHistory(type: string, id: string): Promise<ConceptHistory> {
+  async getConceptHistory(id: string): Promise<ConceptHistory> {
     return (
-      await this.query<HistoryRow>(getConceptHistorySql, [type, id])
+      await this.query<HistoryRow>(getConceptHistorySql, [id])
     ).rows.map(convertHistoryRow);
   }
 
