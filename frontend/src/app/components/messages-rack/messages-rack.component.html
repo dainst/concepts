@@ -1,0 +1,13 @@
+@if (es.messages().length) {
+  <div id="error-overlay" [class.expanded]="focussedMsg > 0">
+    @for (msg of es.messages(); track $index) {
+      <message
+        [msg]="msg"
+        (closed)="this.es.remove($index)"
+        (click)="focus($index)"
+        [class.focus]="focussedMsg === $index"
+        [showDebug]="focussedMsg === $index"
+      />
+    }
+  </div>
+}

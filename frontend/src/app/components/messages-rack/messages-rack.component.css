@@ -5,6 +5,10 @@
   right: 0;
   max-width: 400px;
   padding: calc(var(--header-height) + 5px) 5px 0;
-  max-height: 50%;
+  max-height: 100%;
   overflow-y: scroll;
+}
+
+#error-overlay.expanded {
+  max-width: 100%;
 }

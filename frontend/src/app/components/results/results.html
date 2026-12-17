@@ -6,10 +6,10 @@
     </div>
   }
 
-  @if (result.error()) {
+  @if (result.error(); as error) {
     <div class="mb-4">
       <h1 class="h3 mb-1">Suche nach "{{searchQuery().q ?? ''}}"</h1>
-      <p class="text-muted mb-0">Fehler: {{result.error() | json}}</p>
+      <message [msg]="convertError(result.error())" [showDebug]="true" />
     </div>
   }
 

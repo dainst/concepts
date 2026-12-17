@@ -4,15 +4,16 @@ import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {BackendService} from '../../services/backend.service';
 import {ConceptSelector, SearchResult} from 'concepts-common/interfaces/search';
 import {flatten} from '../../functions/object';
-import {JsonPipe} from '@angular/common';
 import {Page} from '../../interfaces/page';
+import {Message} from '../message/message';
+import {GlobalErrorHandler} from '../../global-error-handler';
 
 @Component({
   selector: 'app-results',
   templateUrl: './results.html',
   imports: [
-    JsonPipe,
-    RouterLink
+    RouterLink,
+    Message
   ]
 })
 export class Results {
@@ -72,4 +73,6 @@ export class Results {
       queryParamsHandling: 'merge'
     });
   }
+
+  convertError = GlobalErrorHandler.convertError;
 }

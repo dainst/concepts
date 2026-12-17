@@ -1,0 +1,13 @@
+pre {
+  margin-bottom: 0;
+}
+
+.msg-param {
+  font-size: small;
+  max-height: 8em;
+  overflow-y: scroll;
+  border: 1px solid rgba(0,0,0, 0.2);
+  border-radius: 3px;
+  padding: 1px;
+  margin: 1px;
+}

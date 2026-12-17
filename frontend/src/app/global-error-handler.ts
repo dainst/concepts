@@ -33,11 +33,20 @@ export class GlobalErrorHandler implements ErrorHandler {
       let params: string[] = [];
       let debug: string[] = [];
 
+      debug.push(`Status\t:\t${error.status}`);
+      debug.push(`URL\t:\t${error.url}`);
+      debug.push(
+        ...error.headers.keys()
+          .flatMap(key => (error.headers.getAll(key) || []).map(v => [key, v]))
+          .map(([key, value]) => `Header ${key}\t:\t${value}`)
+      );
+
+
       if (('error' in error) && ('type' in error.error) && isAppErrorType(error.error.type)) {
         // we got a proper error body from backend
         type = error.error.type;
         params = error.error?.params ?? [];
-        debug = error.error?.debug ?? [];
+        debug.push(...error.error?.debug ?? []);
       } else {
         // we got API error not from the backend but from network, traefik, or whatever
         const apiErrorTypeEntry = Object.entries(errorResponseTypes)

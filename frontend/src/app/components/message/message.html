@@ -1,0 +1,16 @@
+<ngb-alert [type]="msgAlertType()" (closed)="closed.emit()">
+  <strong>{{msgTitle()}}</strong>
+  <div>Specific Error Text</div>
+  @if (showDebug()) {
+    @for (p of msg().params; track $index) {
+      <pre class="msg-param">{{p}}</pre>
+    }
+    @if (msg().debug; as debug) {
+      <ul>
+        @for (d of debug; track $index) {
+          <li><pre>{{d}}</pre></li>
+        }
+      </ul>
+    }
+  }
+</ngb-alert>
