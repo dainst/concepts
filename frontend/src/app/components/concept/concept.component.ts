@@ -19,7 +19,6 @@ import {ConceptViewTree} from '../concept-view-tree/concept-view-tree';
 import {isGeographicalConcept, isRelatedConcept, isTemporalConcept} from 'concepts-common/functions/concept.typeguards';
 import {UserService} from '../../services/user.service';
 import {isUser} from 'concepts-common/functions/user.typeguard';
-import {AppError} from '../../../classes/app-error';
 import {isIdentityType} from 'concepts-common/functions/constants.typeguards';
 
 const viewsMap: ViewMap<ConceptMenuEntry> = {
@@ -95,7 +94,7 @@ export class ConceptComponent {
     stream: ({params}) => this.bs.getConcept(params.type, params.id)
   });
 
-  private params: Signal<Identity> = toSignal(
+  readonly params: Signal<Identity> = toSignal(
     this.route.paramMap.pipe(
       map(params => {
         const id = params.get('id');

@@ -1,3 +1,26 @@
 .concept-abstract {
   margin: 20px;
 }
+
+.identity.geonames::marker {
+  color: #43a047;
+}
+.identity.concepts::marker {
+  color: #84a6d8;
+}
+.identity.arachne::marker {
+  color: #5780bb;
+}
+.identity.pleiades::marker {
+  color: #2575ad;
+}
+.identity.olo::marker {
+  color: #ad0028;
+}
+.identity.gnd::marker {
+  color: #fffac3;
+}
+.identity.iDai_gazetteer::marker {
+  color: #6786ad;
+}
+

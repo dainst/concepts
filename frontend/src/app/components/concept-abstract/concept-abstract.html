@@ -21,6 +21,21 @@
     </ngb-alert>
   }
 
+  @if (concept().identities?.length) {
+    <h2>Identitäten</h2>
+    <ul>
+      @for (i of concept().identities; track i) {
+        <li [class]="i.type.replaceAll('.', '_')" class="identity">
+        @if (concept().id === i.id || 'concepts' === i.type) {
+            {{i.type}}/{{i.id}}
+          } @else {
+            <span [innerHTML]="i | identityLink"></span>
+          }
+        </li>
+      }
+    </ul>
+  }
+
   @if (concept().sources?.length) {
     <h2>Quellen</h2>
     <ul>
