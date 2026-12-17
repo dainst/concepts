@@ -3,7 +3,8 @@ import {MessageService} from './services/message.service';
 import {AppMessage, AppMessageType} from './interfaces/error';
 import {HttpErrorResponse} from '@angular/common/http';
 import {errorResponseTypes} from 'concepts-common/interfaces/api';
-import {isAppErrorType} from './functions/error.typeguards';
+import {isAppMessage, isAppMessageType} from './functions/error.typeguards';
+import {AppError} from '../classes/app-error';
 
 @Injectable()
 export class GlobalErrorHandler implements ErrorHandler {
@@ -12,6 +13,9 @@ export class GlobalErrorHandler implements ErrorHandler {
   ) {}
 
   static convertError(error: unknown): AppMessage {
+    console.log('ui', error);
+    if (isAppMessage(error)) return error;
+
     if (error instanceof Error) {
       // we found a generic error
 
@@ -20,9 +24,20 @@ export class GlobalErrorHandler implements ErrorHandler {
         return this.convertError(error.cause);
       }
 
+      // we found a thrown AppError
+      if (error instanceof AppError) {
+        return {
+          type: error.type,
+          params: error.params,
+          debug: error.debug
+        };
+      }
+
+      // @ts-ignore
+      const deb = String(error.constructor);
       return {
         type: 'script-error',
-        params: [error.message],
+        params: ['!', error.message, deb],
         debug: error.stack ? error.stack.split('\n') : []
       };
     }
@@ -41,8 +56,7 @@ export class GlobalErrorHandler implements ErrorHandler {
           .map(([key, value]) => `Header ${key}\t:\t${value}`)
       );
 
-
-      if (('error' in error) && ('type' in error.error) && isAppErrorType(error.error.type)) {
+      if (('error' in error) && ('type' in error.error) && isAppMessageType(error.error.type)) {
         // we got a proper error body from backend
         type = error.error.type;
         params = error.error?.params ?? [];
@@ -51,7 +65,7 @@ export class GlobalErrorHandler implements ErrorHandler {
         // we got API error not from the backend but from network, traefik, or whatever
         const apiErrorTypeEntry = Object.entries(errorResponseTypes)
           .find(([_, code]) => code === error.status);
-        if (apiErrorTypeEntry && isAppErrorType(apiErrorTypeEntry[0])) {
+        if (apiErrorTypeEntry && isAppMessageType(apiErrorTypeEntry[0])) {
           // but we can guess the nature of the error by its code
           type = apiErrorTypeEntry[0];
           debug.push(error.message, String(error.url));
